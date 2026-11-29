@@ -13,6 +13,7 @@
       <button type="button" class="who-button" :title="t('talking_to')" @click="pickerOpen = !pickerOpen">
         <img v-if="agent" :src="agent.avatar" alt="">
       </button>
+      <div v-if="pickerOpen" class="who-shade" @click="pickerOpen = false"></div>
       <ul v-if="pickerOpen" class="who-menu">
         <li v-for="a in looks" :key="a.id" :class="{ on: a.id === state.profile }"
           @click="choose(a.id)">
