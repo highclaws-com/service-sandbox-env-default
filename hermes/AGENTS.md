@@ -449,6 +449,10 @@ To check the state:
 - `GET http://sandbox_mgr:8000/api/v1/browser/egress-connect`: `healthy` is
   true when the egress proxy is reachable.
 
+If the browser cannot reach the internet but the sandbox can, consider the
+egress proxy broken; recover or switch it off through the Sandbox Management
+API.
+
 ## Remote Control of User Computers
 Once the user's SSH service is reachable through the reverse tunnel (see
 Connecting to User Local Devices), you can work on their computer: SSH for
