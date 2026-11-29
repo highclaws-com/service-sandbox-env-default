@@ -1,5 +1,9 @@
 gateway:
   multiplex_profiles: true
+  bot_loop_guard:
+    max_events: 100
+    window_seconds: 3600
+    cooldown_seconds: 1
 platforms:
   api_server:
     extra:
