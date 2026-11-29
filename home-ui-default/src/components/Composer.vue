@@ -24,9 +24,22 @@
     </div>
 
     <div class="field">
-      <span v-if="file" class="file-tag">
-        📎 {{ file.name }} <button type="button" @click="file = null">✕</button>
-      </span>
+      <div v-if="files.length" class="file-tags">
+        <div v-for="item in files" :key="item.id" class="file-tag">
+          <div class="file-row">
+            <a class="file-name" :href="item.path && filePreviewUrl(item.path)"
+              target="_blank" rel="noopener" :title="item.file.name">📎 {{ item.file.name }}</a>
+            <span v-if="item.status === 'pending'" class="muted">{{ t('pending') }}</span>
+            <span v-else-if="item.status === 'uploading'">{{ item.progress }}%</span>
+            <span v-else>{{ item.status === 'success' ? '✔️' : '✖️' }}</span>
+            <button type="button" :title="t('remove')" @click="remove(item)">✕</button>
+          </div>
+          <div class="file-track">
+            <div class="file-bar" :class="item.status" :style="{ width: barWidth(item) }"></div>
+          </div>
+          <p v-if="item.error" class="file-error">{{ t(item.error) }}</p>
+        </div>
+      </div>
       <textarea
         ref="input"
         v-model="text"
@@ -38,10 +51,10 @@
     </div>
 
     <label class="chip attach" :title="t('attach')">
-      📎<input type="file" hidden @change="file = $event.target.files[0]; $event.target.value = ''">
+      📎<input type="file" multiple hidden @change="addFiles($event.target.files); $event.target.value = ''">
     </label>
     <button v-if="busy" type="button" class="send stop" @click="stop">■ {{ t('stop') }}</button>
-    <button v-else class="send" :disabled="!text.trim() && !file">{{ t('send') }} ➤</button>
+    <button v-else class="send" :disabled="!canSend">{{ t('send') }} ➤</button>
   </form>
 </template>
 
@@ -49,7 +62,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { state, currentAgent, selectProfile, send, stop } from '../store'
-import { upload } from '../api'
+import { upload, filePreviewUrl } from '../api'
 import { agentLook } from '../avatar'
 
 const { t } = useTranslation()
@@ -59,8 +72,14 @@ const agent = computed(() => currentAgent() && agentLook(currentAgent(), t))
 const looks = computed(() => state.agents.map((a) => agentLook(a, t)))
 const busy = computed(() => Boolean(state.runs[state.sessionId]))
 const text = ref('')
-// File picked to attach to the next message.
-const file = ref(null)
+// Files picked to attach to the next message.
+const files = ref([])
+let nextFileId = 0
+let uploading = false
+const canSend = computed(() =>
+  (text.value.trim() || files.value.length) &&
+  files.value.every((item) => item.status === 'success')
+)
 const dragDepth = ref(0)
 const pickerOpen = ref(false)
 const input = ref(null)
@@ -84,11 +103,50 @@ function drop(event) {
   if (event.dataTransfer.types.includes('Files')) {
     event.preventDefault()
     if (event.dataTransfer.files.length) {
-      file.value = event.dataTransfer.files[0]
+      addFiles(event.dataTransfer.files)
       input.value.focus()
     }
   }
 }
+
+function addFiles(picked) {
+  for (const file of picked) {
+    files.value.push({ id: nextFileId++, file, status: 'pending', progress: 0 })
+  }
+  processUploads()
+}
+
+async function processUploads() {
+  if (uploading) return
+  uploading = true
+  let item
+  while ((item = files.value.find((f) => f.status === 'pending'))) {
+    item.status = 'uploading'
+    item.abortController = new AbortController()
+    try {
+      item.path = await upload(
+        item.file,
+        (progress) => { item.progress = progress },
+        item.abortController.signal
+      )
+      item.status = 'success'
+      item.progress = 100
+    } catch (err) {
+      item.status = 'error'
+      item.error = err.response?.data?.code === 'STORAGE_FULL'
+        ? 'storage_full'
+        : 'upload_failed'
+    }
+  }
+  uploading = false
+}
+
+function remove(item) {
+  item.abortController?.abort()
+  files.value = files.value.filter((f) => f !== item)
+}
+
+const barWidth = (item) => (item.status === 'error' ? '100%' : `${item.progress}%`)
 
 async function choose(id) {
   pickerOpen.value = false
@@ -105,22 +163,14 @@ function grow() {
 }
 
 async function submit() {
-  if (busy.value) return
-  let message = text.value.trim()
-  const attachment = file.value
-  if (!message && !attachment) return
+  if (busy.value || !canSend.value) return
   // The agent reads attachments from disk: 'hi' -> 'hi\nAttached file: /worktrees/uploads/a.png'.
-  // A failed upload keeps the draft so the user can retry.
-  if (attachment) {
-    try {
-      message = `${message}\n${t('attached', { path: await upload(attachment) })}`.trim()
-    } catch (err) {
-      alert(err.message)
-      return
-    }
-  }
+  const message = [
+    text.value.trim(),
+    ...files.value.map((item) => t('attached', { path: `/worktrees${item.path}` }))
+  ].join('\n').trim()
   text.value = ''
-  file.value = null
+  files.value = []
   await nextTick()
   grow()
   // Failures inside a turn show in the chat; this catches the rest, e.g. creating the chat.

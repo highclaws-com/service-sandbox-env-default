@@ -434,15 +434,33 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0
   border: 0;
   outline: 0;
 }
+.file-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .file-tag {
-  align-self: flex-start;
-  padding: 2px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 220px;
+  padding: 4px 8px;
   font-size: 13px;
   background: var(--note);
   border: 1px solid var(--line);
   border-radius: 6px;
 }
 .file-tag button { background: none; border: 0; }
+.file-row { display: flex; align-items: center; gap: 6px; }
+.file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-track { height: 4px; overflow: hidden; background: var(--panel); border-radius: 999px; }
+.file-bar { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+.file-bar.success { background: #30a46c; }
+.file-bar.error { background: #e5484d; }
+.file-error { margin: 0; color: #e5484d; font-size: 11px; }
 .attach { height: 46px; cursor: pointer; }
 
 .send {

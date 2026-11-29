@@ -1,3 +1,5 @@
+import axios from 'axios'
+
 // Sandbox service APIs used by this page. /home/agent/home-ui-demo/index.html
 // documents each endpoint in more detail.
 
@@ -128,16 +130,19 @@ export const fileContentUrl = (path) =>
 export const filePreviewUrl = (path) =>
   `/file-browser${path.split('/').map(encodeURIComponent).join('/')}?mode=preview`
 
-// Uploads into /worktrees/uploads and returns the path the agent sees,
-// e.g. 'photo.png' -> '/worktrees/uploads/photo.png'.
-export async function upload(file) {
+// Uploads into /worktrees/uploads and returns its File API path,
+// e.g. 'photo.png' -> '/uploads/photo.png'.
+export async function upload(file, onProgress, signal) {
   // The folder API reports an error when the folder exists; that is expected.
   await fetch('/file-api/api/folders', withJson('POST', { dir: '/', name: 'uploads' }))
   const body = new FormData()
   body.append('file', file)
-  const res = await fileRequest('/file-api/api/upload?dir=/uploads/', {
-    method: 'POST',
-    body
+  const res = await axios.post('/file-api/api/upload', body, {
+    params: { dir: '/uploads/' },
+    signal,
+    onUploadProgress: (event) => {
+      if (event.total) onProgress(Math.round((event.loaded * 100) / event.total))
+    }
   })
-  return `/worktrees${res.file.path}`
+  return res.data.file.path
 }
