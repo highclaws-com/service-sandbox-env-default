@@ -42,7 +42,7 @@ fi
 #     hooks/, plugins/  every agent, on every start
 #     SOUL.md, config.yaml  every new agent
 #     env, cron job         the initial default agent only
-runuser -u agent -- env HOME=/home/agent copy-hermes-init.sh --only-hooks-and-plugins
+runuser -u agent -- env HOME=/home/agent copy-hermes-init.sh --only-bundled-files
 
 if [ ! -f /home/agent/AGENTS.md ]; then
     echo "Missing required file: /home/agent/AGENTS.md" >&2
