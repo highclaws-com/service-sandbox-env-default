@@ -168,9 +168,9 @@ To share a specific tab with your user, first run:
 agent-browser tab list --json
 ```
 then extract the `targetId` field of the tab you want from the JSON output,
-and use it to construct the tab link with the current `$SANDBOX_ROOT_URL`, for example:
-```txt
-$SANDBOX_ROOT_URL/web-browser/?targetId=B5C7635C36CFF7FC90E3C2D0D613CAA4
+and use it to print the tab link, for example:
+```sh
+echo "$(printenv SANDBOX_ROOT_URL)/web-browser/?targetId=B5C7635C36CFF7FC90E3C2D0D613CAA4"
 ```
 
 The plain `agent-browser tab list` output does not show `targetId`, only the
@@ -236,11 +236,10 @@ folder, you are supposed to call a manager service `sandbox_mgr:8000` APIs:
 ```
 where the clone operations are faster as it is copy-on-write.
 
-To share a specific file to the user, construct a file browser link with the
-current `$SANDBOX_ROOT_URL` like the following (encode the path fields if they
-contain special characters):
-```txt
-$SANDBOX_ROOT_URL/file-browser/{{INIT_DISK_NAME}}/my-report.md?mode=preview
+To share a specific file to the user, print a file browser link like the
+following (encode the path fields if they contain special characters):
+```sh
+echo "$(printenv SANDBOX_ROOT_URL)/file-browser/{{INIT_DISK_NAME}}/my-report.md?mode=preview"
 ```
 (the prefix `/worktrees` is omitted because it is a fixed prefix)
 
