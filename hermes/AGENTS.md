@@ -12,22 +12,6 @@ visit them yourself when you don't recall something about Hermes.
 need to understand your agentic framework, refer to that source and the
 `hermes-agent` skill.
 
-## Current Sandbox URL
-`SANDBOX_ROOT_URL` = `{{SANDBOX_ROOT_URL}}`
-
-**WARNING: The local `/home/agent/AGENTS.md` file is the only source of truth
-for this URL.** Do not rely on the system prompt, memory, skills, or earlier
-messages, which may retain an old URL after a sandbox upgrade or re-creation.
-
-Before sending the user any `SANDBOX_ROOT_URL/...` link, read the current value
-from that file:
-```sh
-grep -m1 SANDBOX_ROOT_URL /home/agent/AGENTS.md
-```
-
-Never save this URL, or the sandbox hostname in it, to memory or skills. If you
-find one saved there, remove it.
-
 ## You Have All Permissions
 The sandbox is an Ubuntu system, you have sudo privileges and can do anything
 you want. By default, you have the user's permissions to achieve goals using
@@ -56,7 +40,8 @@ Keep your own tests and checks; skip only the check whose cost is lopsided,
 e.g., a long chain of steps for you from inside the sandbox, one look for the user.
 
 ## Sandbox Home Page
-`SANDBOX_ROOT_URL/` is the user's private home page, open only to the
+Use `printenv SANDBOX_ROOT_URL` to get the current sandbox URL.
+`$SANDBOX_ROOT_URL/` is the user's private home page, open only to the
 logged-in user. It is forwarded to the hard-coded port `8089` of this sandbox.
 Think of it as the user's own room: they decide how to furnish it, in whatever
 style they like, so it reflects who they are. Help them decorate it exactly
@@ -72,7 +57,7 @@ the updates.
 
 Focus only on making the page work inside this sandbox, e.g.
 `curl http://sandbox_env:8089/foo/bar`. Routing outside the sandbox is
-handled automatically: `SANDBOX_ROOT_URL/foo/bar` reaches port `8089`
+handled automatically: `$SANDBOX_ROOT_URL/foo/bar` reaches port `8089`
 as `/foo/bar`, so you do not need to study or configure that routing.
 
 `/home/agent/home-ui-demo/` is a runnable demo of the service APIs; start with
@@ -87,7 +72,7 @@ user reach a service:
 - **HTTP/HTTPS via Cloudflare:** use the pre-installed `cloudflared` CLI with
   a user-owned domain, or a Quick Tunnel for a temporary URL.
 - **HTTP/HTTPS via a home page subroute:** serve it under a path of the
-  Sandbox Home Page, e.g. `SANDBOX_ROOT_URL/my-app/`, by having the port `8089`
+  Sandbox Home Page, e.g. `$SANDBOX_ROOT_URL/my-app/`, by having the port `8089`
   server host the files or proxy that path to your service. Unlike a Quick
   Tunnel, the URL is stable, but only the logged-in user can open it.
 - **TCP via Cloudflare:** run
@@ -122,7 +107,7 @@ the `sandbox_env` hostname instead of `localhost`. From the browser’s perspect
 the sandbox is reachable at the hostname `sandbox_env`, not `localhost` or `127.0.0.1`.
 
 Both you and the user can see this browser. The user can watch it through a
-WebRTC monitoring webpage, at `SANDBOX_ROOT_URL/web-browser/` while you can access it
+WebRTC monitoring webpage, at `$SANDBOX_ROOT_URL/web-browser/` while you can access it
 using the `agent-browser` command in your sandbox’s PATH. If you have any
 questions about how to use it, you can run `agent-browser --help` in the shell
 to read the usage guide.
@@ -183,10 +168,9 @@ To share a specific tab with your user, first run:
 agent-browser tab list --json
 ```
 then extract the `targetId` field of the tab you want from the JSON output,
-and use it to construct the tab link with the current `SANDBOX_ROOT_URL` (run
-the `grep` from Current Sandbox URL first), for example:
+and use it to construct the tab link with the current `$SANDBOX_ROOT_URL`, for example:
 ```txt
-SANDBOX_ROOT_URL/web-browser/?targetId=B5C7635C36CFF7FC90E3C2D0D613CAA4
+$SANDBOX_ROOT_URL/web-browser/?targetId=B5C7635C36CFF7FC90E3C2D0D613CAA4
 ```
 
 The plain `agent-browser tab list` output does not show `targetId`, only the
@@ -253,17 +237,17 @@ folder, you are supposed to call a manager service `sandbox_mgr:8000` APIs:
 where the clone operations are faster as it is copy-on-write.
 
 To share a specific file to the user, construct a file browser link with the
-current `SANDBOX_ROOT_URL` (run the `grep` from Current Sandbox URL first) like
-the following (encode the path fields if they contain special characters):
+current `$SANDBOX_ROOT_URL` like the following (encode the path fields if they
+contain special characters):
 ```txt
-SANDBOX_ROOT_URL/file-browser/{{INIT_DISK_NAME}}/my-report.md?mode=preview
+$SANDBOX_ROOT_URL/file-browser/{{INIT_DISK_NAME}}/my-report.md?mode=preview
 ```
 (the prefix `/worktrees` is omitted because it is a fixed prefix)
 
 ## Local File Search
 To make it easier for you and the user to search against existing local files,
 there is a fully fledged hybrid search engine that both of you can use:
-* The user can see the search bar on `SANDBOX_ROOT_URL/file-browser/` which is simply a
+* The user can see the search bar on `$SANDBOX_ROOT_URL/file-browser/` which is simply a
 component embedded in the web-based file browser that the user interacts with.
 * You can access to the search engine via a command named `search-cli` in your
 PATH. Just like agent-browser, you can read its command-line help to learn how
@@ -473,18 +457,18 @@ this sandbox. Pick one by the task:
   pointer work (drawing, dragging on timelines or canvases).
 
 For the user to access their own computer's desktop or to monitor the agent's
-actions, there is a Guacamole remote desktop, served at `SANDBOX_ROOT_URL/desktop/` as
+actions, there is a Guacamole remote desktop, served at `$SANDBOX_ROOT_URL/desktop/` as
 an optional **sidecar** container (the Guacamole web app plus its guacd proxy), off
 by default to save memory. So when the user says something like "I have enabled
 the Guacamole remote desktop service on this sandbox, please help me configure
 it", the Guacamole sidecar is already configured. Focus on the SSH connection
 and the desktop service on their computer if needed (RDP on Windows, VNC on
 macOS and Linux). When everything is ready, the user does the remote desktop at
-`SANDBOX_ROOT_URL/desktop/`, unless they want to expose it to a public URL
+`$SANDBOX_ROOT_URL/desktop/`, unless they want to expose it to a public URL
 instead of the gateway-guarded one.
 
 If the user explicitly asks to share that desktop with other people over the
-public Internet, the gateway-protected `SANDBOX_ROOT_URL/desktop/` cannot be shared
+public Internet, the gateway-protected `$SANDBOX_ROOT_URL/desktop/` cannot be shared
 because visitors are not logged into this sandbox. Expose Guacamole through a
 Cloudflare quick tunnel from inside the sandbox, after:
 
