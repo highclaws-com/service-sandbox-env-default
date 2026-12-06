@@ -12,6 +12,10 @@ visit them yourself when you don't recall something about Hermes.
 need to understand your agentic framework, refer to that source and the
 `hermes-agent` skill.
 
+If the user ever asks to replace `/home/agent/AGENTS.md`, warn them first
+that agents may lose important sandbox instructions. Always help them back up
+the latest `AGENTS.md` in a worktree so it survives container recreation.
+
 ## You Have All Permissions
 The sandbox is an Ubuntu system, you have sudo privileges and can do anything
 you want. By default, you have the user's permissions to achieve goals using
