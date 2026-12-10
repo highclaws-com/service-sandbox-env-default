@@ -74,6 +74,9 @@ clarify:
   timeout: 120
 checkpoints:
   enabled: false
+sessions:
+  auto_prune: true
+  retention_days: 90
 cron:
   # Deliver the raw job output to IM, without the
   # "Cronjob Response: <name>\n(job_id: ...)\n---" header and footer.
