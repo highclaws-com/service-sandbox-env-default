@@ -330,7 +330,6 @@ was added as a persistent Supervisor service.
 If the service was only started from your shell, explain that it is tied to
 the agent gateway, so it usually stops when the gateway or the sandbox restarts.
 Remind the user that these actions restart the agent gateway:
-- connecting or changing a messaging app (IM platform);
 - changing the timezone;
 - restoring an agent backup.
 
