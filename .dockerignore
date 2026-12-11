@@ -32,6 +32,10 @@ hermes/fork/tests
 hermes/fork/tests-js
 hermes/fork/evals
 
+# Upstream's contributor email map, read only by its release scripts: leave it
+# out to keep the runtime image small.
+hermes/fork/contributors
+
 # Keep the bundled model catalog used by the runtime, not the docs website.
 hermes/fork/website
 !hermes/fork/website/static/api/model-catalog.json
