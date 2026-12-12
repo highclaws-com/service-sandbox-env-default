@@ -95,8 +95,10 @@ RUN npm install -g --no-audit --no-fund @bitwarden/cli@${BITWARDEN_CLI_VERSION} 
 RUN arch="$(dpkg --print-architecture)" && \
     curl -fsSL -o /tmp/op.zip \
       "https://cache.agilebits.com/dist/1P/op2/pkg/v${ONEPASSWORD_CLI_VERSION}/op_linux_${arch}_v${ONEPASSWORD_CLI_VERSION}.zip" && \
-    unzip -o /tmp/op.zip op -d /usr/local/bin && chmod 0755 /usr/local/bin/op && \
-    rm -f /tmp/op.zip
+    unzip -o /tmp/op.zip op -d /opt/vault-cli && chmod 0755 /opt/vault-cli/op && \
+    rm -f /tmp/op.zip /usr/local/bin/bw && \
+    ln -s /usr/local/lib/node_modules/@bitwarden/cli/build/bw.js /opt/vault-cli/bw
+COPY --chmod=0755 vault-cli/op vault-cli/bw /usr/local/bin/
 
 # Only keep the rust build binary as requested
 COPY --from=builder /agent-browser/cli/target/release/agent-browser /usr/local/bin/agent-browser

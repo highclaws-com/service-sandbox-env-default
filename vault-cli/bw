@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+session=$(sed -n 's/^BW_SESSION=//p' "$HERMES_HOME/.env")
+appdata=$(sed -n 's/^BITWARDENCLI_APPDATA_DIR=//p' "$HERMES_HOME/.env")
+[ -z "$session" ] || export BW_SESSION="$session"
+[ -z "$appdata" ] || export BITWARDENCLI_APPDATA_DIR="$appdata"
+exec /opt/vault-cli/bw "$@"

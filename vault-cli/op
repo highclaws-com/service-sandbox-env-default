@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+token=$(sed -n 's/^OP_SERVICE_ACCOUNT_TOKEN=//p' "$HERMES_HOME/.env")
+[ -z "$token" ] || export OP_SERVICE_ACCOUNT_TOKEN="$token"
+exec /opt/vault-cli/op "$@"

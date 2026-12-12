@@ -553,14 +553,18 @@ printf '%s' "$pw" | agent-browser auth save grafana --password-stdin \
   --url "https://grafana.example.com/login" --username app_admin
 # open the URL, guess the user/password fields and submit button, fill, click
 agent-browser auth login grafana
-# if a field isn't found, pass its selector:
-agent-browser auth login grafana --username-selector 'input[name="user"]'
+# if a field isn't found, pass its selectors:
+agent-browser auth login grafana --username-selector 'input[name="user"]' \
+  --password-selector 'input[name="password"]' \
+  --submit-selector 'button[type="submit"]'
 ```
 
-For other forms, fill them yourself (`$pw` works for any other command too,
+For forms `auth login` cannot handle, e.g. two-step logins (email, "Next",
+then password), fill them yourself (`$pw` works for any other command too,
 e.g. `SSHPASS="$pw" sshpass -e ssh ...`):
 ```sh
 agent-browser fill 'input[name="user"]' 'app_admin'
+agent-browser find role button click --name Next
 agent-browser fill 'input[name="password"]' "$pw"
 agent-browser click 'button[type="submit"]'
 ```

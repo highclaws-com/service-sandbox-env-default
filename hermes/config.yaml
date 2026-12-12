@@ -74,6 +74,11 @@ clarify:
   timeout: 120
 checkpoints:
   enabled: false
+vault:
+  bitwarden:
+    binary_path: /opt/vault-cli/bw
+  onepassword:
+    binary_path: /opt/vault-cli/op
 sessions:
   auto_prune: true
   retention_days: 90
