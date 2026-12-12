@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "commit": "a22f4430baa1c5e905b373f5748297667fc2888a",
-  "baseVersion": "0.21.7",
-  "distance": 6746,
-  "displayVersion": "0.21.7+6746.sandbox",
+  "commit": "c2a2efc13c37632bc9554d5e2a4112d99da2f69a",
+  "baseVersion": "1.0.2",
+  "distance": 8,
+  "displayVersion": "1.0.2+8.sandbox",
   "source": "docker",
   "distribution": "docker",
   "updateMechanism": "external"
