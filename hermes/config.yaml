@@ -45,21 +45,17 @@ context_file_max_chars: 45000
 compression:
   threshold_tokens: 256000
 model:
-  #default: minimax/minimax-m2.5:free
-  #api_key: vk-openrouter
-  #default: openai/gpt-5.4-mini
-  #api_key: vk-openai-codex
-  #default: minimax-m2.5-free
-  #api_key: vk-opencode-zen
   default: unset
-  api_key: unset
 
-  provider: custom
-  base_url: http://sandbox_model_proxy:18790/v1
-  api_mode: chat_completions
+  # `custom:<name>` uses the endpoint in `providers.<name>` below. Plain
+  # `custom` (endpoint under `model:`) would ignore `api_mode: codex_responses`
+  # unless base_url is an OpenAI, xAI or Meta host.
+  provider: custom:sandbox_proxy
 providers:
   sandbox_proxy:
     base_url: http://sandbox_model_proxy:18790/v1
+    api_key: unset
+    api_mode: chat_completions
     extra_headers:
       User-Agent: HermesAgent/1.0
     session_affinity_header: x-opencode-session
