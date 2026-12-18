@@ -58,7 +58,6 @@ providers:
     api_mode: chat_completions
     extra_headers:
       User-Agent: HermesAgent/1.0
-    session_affinity_header: x-opencode-session
 streaming:
   enabled: true
   transport: edit
