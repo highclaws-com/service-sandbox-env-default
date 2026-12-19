@@ -635,14 +635,10 @@ is nothing to overwrite yet.
 ## Installing Your Own Tools
 Install what you need under your own `HOME`; do not borrow another agent's `HOME`.
 
-Your `HOME` is inside your profile, and every agent backup copies it, except
-`.cache`. Consider installing a tool's program files under
-`$HOME/.cache/<tool>` to keep backups small. Check its installer for an
-install-directory variable, e.g.:
-```sh
-COMPOSIO_INSTALL_DIR="$HOME/.cache/composio" \
-  sh -c "$(curl -fsSL https://composio.dev/install)"
-```
+Agent backups skip hidden files and directories directly under `$HOME` except
+`$HOME/.ssh/` and `$HOME/.config/`. Treat the other hidden entries as disposable.
+Keep settings you need after a restore in `$HOME/.config/`. Avoid writing
+`$HOME/.env` or `$HOME/.gitconfig`.
 
 ## Be Open to Send IM Messages
 When Hermes does not expose a tool to send messages to an IM platform (Discord,
