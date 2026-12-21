@@ -90,13 +90,9 @@ RUN npm install -g --no-audit --no-fund pnpm@9.15.9 && rm -rf /root/.npm && SHEL
 # Password manager CLIs: the console logs them in per agent, and
 # Hermes' vault backends drive them (bw for Bitwarden, op for 1Password).
 ARG BITWARDEN_CLI_VERSION=2026.10.1
-ARG ONEPASSWORD_CLI_VERSION=2.41.1
 RUN npm install -g --no-audit --no-fund @bitwarden/cli@${BITWARDEN_CLI_VERSION} && rm -rf /root/.npm
-RUN arch="$(dpkg --print-architecture)" && \
-    curl -fsSL -o /tmp/op.zip \
-      "https://cache.agilebits.com/dist/1P/op2/pkg/v${ONEPASSWORD_CLI_VERSION}/op_linux_${arch}_v${ONEPASSWORD_CLI_VERSION}.zip" && \
-    unzip -o /tmp/op.zip op -d /opt/vault-cli && chmod 0755 /opt/vault-cli/op && \
-    rm -f /tmp/op.zip /usr/local/bin/bw && \
+COPY --chmod=0755 vault-cli/opt/op /opt/vault-cli/
+RUN rm /usr/local/bin/bw && \
     ln -s /usr/local/lib/node_modules/@bitwarden/cli/build/bw.js /opt/vault-cli/bw
 COPY --chmod=0755 vault-cli/op vault-cli/bw /usr/local/bin/
 
