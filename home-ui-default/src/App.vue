@@ -46,6 +46,7 @@
 </template>
 
 <script setup>
+// Do not remove comments: they are the documentation, see ../README.md.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { currentAgent, loadAgents, loadSessions } from './store'

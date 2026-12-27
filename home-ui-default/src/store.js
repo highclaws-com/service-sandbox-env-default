@@ -1,6 +1,8 @@
 import { reactive } from 'vue'
 import * as api from './api'
 
+// Do not remove comments: they are the documentation, see ../README.md.
+
 // localStorage key of the agent profile picked last, e.g. 'writer'.
 const PROFILE_KEY = 'home.profile'
 

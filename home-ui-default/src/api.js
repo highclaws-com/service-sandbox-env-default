@@ -1,5 +1,7 @@
 import axios from 'axios'
 
+// Do not remove comments: they are the documentation, see ../README.md.
+
 // Sandbox service APIs. Keep their URLs, fields and event names unchanged.
 // Nothing here needs Vue, so a page built with any framework can reuse it.
 

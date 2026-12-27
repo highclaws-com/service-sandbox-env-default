@@ -158,7 +158,7 @@ RUN ln -s /home/agent/hermes/.venv/bin/hermes \
 
 # set up Supervisor
 COPY supervisor/ /etc/supervisor/
-COPY --chown=agent:agent home-ui-demo /home/agent/home-ui-demo
+COPY home-ui-default /home/agent/home-ui-reference
 # Copy the whole project, not only the build, so the agent can easily
 # customize it with the source code.
 COPY --chown=agent:agent --from=home-ui-builder /home-ui-default /home/agent/home-ui-default

@@ -30,9 +30,10 @@ Focus only on making the page work inside this sandbox, e.g.
 handled automatically: `$SANDBOX_ROOT_URL/foo/bar` reaches port `8089`
 as `/foo/bar`, so you do not need to study or configure that routing.
 
-`/home/agent/home-ui-demo/` is a runnable demo of the service APIs; start with
-its `index.html`. Use it as a code reference; build the page with any framework
-or language.
+`/home/agent/home-ui-reference/` is the original source of the default chat app.
+Never edit it. Read its `README.md` before you change the app or build a new
+page: it says where the service APIs are documented and how to restore lost
+code. Build the page with any framework or language.
 
 ## Exposing Services
 Services you run listen on local ports (`localhost:<port>`) and are not
