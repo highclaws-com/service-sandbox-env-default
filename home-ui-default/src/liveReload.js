@@ -1,6 +1,7 @@
 import { ref, watch } from 'vue'
 import { state } from './store'
 
+const retryDelay = 3000
 const outdated = ref(false)
 let loaded
 let events
@@ -16,6 +17,10 @@ function connect() {
     events.onmessage = ({ data }) => {
       loaded ??= data
       outdated.value = data !== loaded
+    }
+    events.onerror = () => {
+      events.close()
+      setTimeout(connect, retryDelay)
     }
   }
 }
