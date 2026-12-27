@@ -12,8 +12,8 @@
       <button class="tab-new" :title="t('new_tab')" :disabled="opening" @click="open">+</button>
     </div>
     <!-- Shared browser stream URI; keep unchanged. Shows the active tab.
-         cast=1 hides the player's own controls but keeps mouse and keyboard
-         input; mute_chat=1 disables chat sounds. -->
+         cast=1 hides Neko's header, side panel, and controls but keeps mouse
+         and keyboard input; mute_chat=1 disables chat sounds. -->
     <iframe class="screen" src="/web-browser-webrtc/?cast=1&mute_chat=1"></iframe>
   </SideDrawer>
 </template>

@@ -4,7 +4,9 @@ import * as pixelArt from '@dicebear/pixel-art'
 
 // Agents look the same as in the console: DiceBear pixel-art seeded by the
 // SHA-256 hex of the trimmed, lowercased display name. Keep these DiceBear
-// versions; other versions draw other characters.
+// versions; other versions draw other characters. Without these packages, e.g.
+// in other languages, the same seed draws the same avatar at
+// https://api.dicebear.com/9.x/pixel-art/svg?seed=<seed>
 const seedOf = (name) => SHA256(name.trim().toLowerCase()).toString()
 
 // Display name -> avatar data URI, so rendering does not redraw avatars.

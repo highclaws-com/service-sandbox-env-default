@@ -1,7 +1,7 @@
 import axios from 'axios'
 
-// Sandbox service APIs used by this page. /home/agent/home-ui-demo/index.html
-// documents each endpoint in more detail.
+// Sandbox service APIs. Keep their URLs, fields and event names unchanged.
+// Nothing here needs Vue, so a page built with any framework can reuse it.
 
 // Hermes API key configured for this sandbox; keep it unchanged.
 // Central gateway verifies the visitor's JWT uid matches the sandbox owner.
@@ -66,6 +66,7 @@ export const listMessages = (profile, id) =>
 
 // Sends one message and calls onEvent(name, payload) for every SSE event until
 // the turn ends. Closing this request interrupts the agent's turn.
+// send() in store.js shows what each event means and carries.
 export async function streamChat(profile, id, message, onEvent) {
   const res = await request(
     hermes(profile, `/api/sessions/${id}/chat/stream`),
@@ -97,11 +98,30 @@ export const answerApproval = (profile, runId, choice, requestId) =>
     withJson('POST', { choice, request_id: requestId })
   )
 
-// Shared browser: tabs -> [{id, title, url, faviconUrl, type, visible}].
+// Shared browser API (uses Chrome DevTools Protocol underneath).
+// Endpoints this page does not call, also under /web-browser/api:
+//   GET  /config         -> {streamUrl}
+//     The video player's URL; resolve relative URLs against /web-browser/.
+//   GET  /stream-status  -> {streaming, error?}
+//     Whether the video service responds; it does not test playback.
+//   POST /back[/<id>], /forward[/<id>], /reload[/<id>]  -> {status}
+//     Move through the tab's history, or refresh its current page.
+//   POST /type[/<id>]    {text} -> {status}
+//     Inserts text into the tab's focused input.
+//   POST /key[/<id>]     {key} -> {status}
+//     Presses and releases a key, e.g. {key: 'Enter'} submits a focused form.
+//     Keys: Enter, Tab, Backspace, Escape, ArrowLeft/Up/Right/Down.
+// <id> comes from listTabs or newTab. Without it, DevTools picks the tab, so
+// pass the id of the tab whose visible is true to act on the one on screen.
+// Errors: HTTP 500 {error}; unsupported key: HTTP 400 {error}.
+
+// Tabs -> [{id, title, url, faviconUrl, type, visible}]; visible is the tab
+// shown in the stream.
 export const listTabs = () => json('/web-browser/api/tabs')
 
 // e.g. 'cache:https://github.com/favicon.ico'
-//   -> '/web-browser/api/favicon?url=https%3A%2F%2Fgithub.com%2Ffavicon.ico'
+//   -> '/web-browser/api/favicon?url=https%3A%2F%2Fgithub.com%2Ffavicon.ico',
+// which returns the cached icon as an image, or 404.
 export const resolveCachedFavicon = (faviconUrl) => faviconUrl.startsWith('cache:')
   ? `/web-browser/api/favicon?url=${encodeURIComponent(faviconUrl.slice(6))}`
   : faviconUrl
@@ -112,24 +132,35 @@ export const switchTab = (id) =>
 export const closeTab = (id) =>
   json(`/web-browser/api/close-tab/${id}`, { method: 'POST' })
 
-// colorScheme: 'light' | 'dark'; language: e.g. 'en-US'. -> {id, ...}
+// Opens url in a new tab; switchTab brings it into view.
+// colorScheme: 'light' | 'dark'; language: optional, defaults to 'en-US'.
+// -> {status, id}
 export const newTab = (url, colorScheme, language) =>
   json('/web-browser/api/new-tab', withJson('POST', { url, colorScheme, language }))
 
-// File API paths omit the /worktrees prefix: '/' lists /worktrees.
+// File API paths omit the /worktrees prefix: '/' lists /worktrees. The agent
+// sees '/notes/a.md' as /worktrees/notes/a.md. Failures use non-2xx HTTP status
+// codes with {error}.
 async function fileRequest(url, options) {
   const res = await fetch(url, options)
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`)
   return res.json()
 }
 
-// -> [{name, path, isDir, size, mtime, ext}]
+// First page of a folder -> [{name, path, isDir, size, mtime, ext}].
+// Add &page=2 for the next page; the response's pagination has
+// {page, limit, totalItems, totalPages}.
+// sortBy: name/size/ext/mtime; sortOrder: asc/desc.
 export const listFiles = (dir) =>
   fileRequest(
     `/file-api/api/files?dir=${encodeURIComponent(dir)}&sortBy=name&sortOrder=asc`
   ).then((res) => res.items)
 
 // '/notes/a b.png' -> '/file-api/api/file/content?path=%2Fnotes%2Fa%20b.png'
+// GET returns the file bytes, for text, images or media; it supports Range
+// headers for partial downloads and media seeking.
+// PUT creates or replaces the file -> {message}. Send raw text/bytes with the
+// file's Content-Type, not a JSON wrapper.
 export const fileContentUrl = (path) =>
   `/file-api/api/file/content?path=${encodeURIComponent(path)}`
 
@@ -138,7 +169,10 @@ export const filePreviewUrl = (path) =>
   `/file-browser${path.split('/').map(encodeURIComponent).join('/')}?mode=preview`
 
 // Uploads into /worktrees/uploads and returns its File API path,
-// e.g. 'photo.png' -> '/uploads/photo.png'.
+// e.g. 'photo.png' -> '/uploads/photo.png'. A file of the same name is replaced.
+// Any other existing folder works as dir too.
+// axios is only for the progress; fetch can send the same FormData. Either way,
+// let the browser set the multipart Content-Type and boundary.
 export async function upload(file, onProgress, signal) {
   // The folder API reports an error when the folder exists; that is expected.
   await fetch('/file-api/api/folders', withJson('POST', { dir: '/', name: 'uploads' }))
