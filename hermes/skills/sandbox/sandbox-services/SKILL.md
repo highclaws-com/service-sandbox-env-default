@@ -73,12 +73,6 @@ The Core Supervisor runs Hermes; do not modify `/etc/supervisor/conf.d`. Put
 services you create in `/home/agent/.supervisor/conf.d/*.conf`. Bad configs there
 may stop the User Supervisor, but cannot stop Hermes or restart the sandbox.
 
-In this sandbox, assume that any service requested by the user should be
-persistent unless the user clearly says it is temporary. Therefore, add
-services to Supervisor instead of starting them only in the current shell,
-unless the service is still in development. Also, check for port conflicts when
-multiple services have been created.
-
 Built-in service definitions live in `/etc/supervisor/conf.d`. Your own
 persistent service definitions should live in
 `/home/agent/.supervisor/conf.d/*.conf` because `/home/agent/.supervisor` is

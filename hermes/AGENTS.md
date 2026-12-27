@@ -163,6 +163,16 @@ immediately. Run `search-cli status` to check whether indexing has completed
 (`is_indexing`) and, while it is running, which files are currently being
 processed and indexed (`indexer_progress`).
 
+## Persistent Services
+In this sandbox, assume that any service requested by the user should be
+persistent unless the user clearly says it is temporary. Therefore, add
+services to Supervisor instead of starting them only in the current shell,
+unless the service is still in development. Also, check for port conflicts when
+multiple services have been created.
+
+A bot or script that keeps running is a service too: load `sandbox-services`
+before starting it.
+
 ## Official External GUIs
 If the user needs a Kanban board, do not set up the default Hermes Kanban UI.
 Instead, clone and use https://github.com/highclaws-com/hermes-kanban-ui.git.
