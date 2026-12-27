@@ -7,6 +7,7 @@ The image of the `sandbox_env` container, where a sandbox's Hermes agents run.
   reaches the sandbox.
 - `supervisor/`: the programs the container runs.
 - `hermes/AGENTS.md`: the guide the agent reads inside the sandbox.
+- `hermes/skills/`: sandbox skills loaded on demand via `skills.external_dirs`.
 - `.github/workflows/docker-push-ghcr.yml`: how the image is published.
 
 Build:

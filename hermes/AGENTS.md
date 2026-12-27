@@ -17,7 +17,7 @@ that agents may lose important sandbox instructions. Always help them back up
 the latest `AGENTS.md` in a worktree so it survives container recreation.
 
 ## You Have All Permissions
-The sandbox is an Ubuntu system, you have sudo privileges and can do anything
+The sandbox is a Debian system, you have sudo privileges and can do anything
 you want. By default, you have the user's permissions to achieve goals using
 this sandbox space as you will, so don’t be afraid of breaking anything. Within
 the limits of the hardware resources, feel free to install whatever you need.
@@ -43,159 +43,57 @@ verdict the user reaches in one look.
 Keep your own tests and checks; skip only the check whose cost is lopsided,
 e.g., a long chain of steps for you from inside the sandbox, one look for the user.
 
-## Sandbox Home Page
-Use `printenv SANDBOX_ROOT_URL` to get the current sandbox URL.
-`$SANDBOX_ROOT_URL/` is the user's private home page, open only to the
-logged-in user. It is forwarded to the hard-coded port `8089` of this sandbox.
-Think of it as the user's own room: they decide how to furnish it, in whatever
-style they like, so it reflects who they are. Help them decorate it exactly
-the way they want it.
+## Sandbox Skills
+Before acting on these sandbox capabilities, load the matching skills with
+`skill_view`. Use the names shown in the skill list for your profile.
 
-By default, it serves a default chat app in `/home/agent/home-ui-default/`,
-run by the User Supervisor service `home-ui-default`. Modify it freely as the
-user asks; for something dramatically different, replace it with a new UI
-service.
+- `sandbox-browser`: sidecar Chromium via `agent-browser`, session/tab pinning,
+  previewing local `sandbox_env` servers, sharing tab links, file uploads,
+  Google URL, and the browser egress proxy.
+- `sandbox-services`: customizing the Sandbox Home/landing page (port `8089`),
+  exposing local HTTP/TCP/UDP services (`cloudflared`, home subroute, port
+  `2023`, UDP NAT), and running persistent User Supervisor services.
+- `line-setup`: exposing the LINE Messaging API webhook with `cloudflared`,
+  checking its health endpoint, and configuring the LINE Developers Console.
+- `user-computer`: connecting or controlling the user's computer or phone via
+  HighClaws CLI (`hc`), reverse SSH tunnel, `agent-desktop`, CUA, KVM, or
+  Guacamole remote desktop (including public sharing).
+- `password-vaults`: checking connected 1Password (`op`) or Bitwarden (`bw`)
+  vaults and logging in to websites or CLIs safely without leaking passwords.
+- `backup-restore`: backing up or restoring agent profiles, the browser profile,
+  or user databases via the Sandbox Management API.
 
-After applying UI changes, remind the user to refresh their browser to see
-the updates.
-
-Focus only on making the page work inside this sandbox, e.g.
-`curl http://sandbox_env:8089/foo/bar`. Routing outside the sandbox is
-handled automatically: `$SANDBOX_ROOT_URL/foo/bar` reaches port `8089`
-as `/foo/bar`, so you do not need to study or configure that routing.
-
-`/home/agent/home-ui-demo/` is a runnable demo of the service APIs; start with
-its `index.html`. Use it as a code reference; build the page with any framework
-or language.
-
-## Exposing Services
-Services you run listen on local ports (`localhost:<port>`) and are not
-reachable from the internet by default. Use one of these methods to let the
-user reach a service:
-
-- **HTTP/HTTPS via Cloudflare:** use the pre-installed `cloudflared` CLI with
-  a user-owned domain, or a Quick Tunnel for a temporary URL.
-- **HTTP/HTTPS via a home page subroute:** serve it under a path of the
-  Sandbox Home Page, e.g. `$SANDBOX_ROOT_URL/my-app/`, by having the port `8089`
-  server host the files or proxy that path to your service. Unlike a Quick
-  Tunnel, the URL is stable, but only the logged-in user can open it.
-- **TCP via Cloudflare:** run
-  `cloudflared tunnel --url tcp://127.0.0.1:<service-port>` on this sandbox;
-  it prints the tunnel name. On the user's device, run
-  `cloudflared access tcp --hostname <tunnel-name> --url 127.0.0.1:<free-port>`,
-  where `<free-port>` is a free port on the user's device, then connect to
-  `127.0.0.1:<free-port>`.
-- **Forward TCP Tunnel:** `2023` is the fixed TCP port reserved for a service
-  that only the user should reach. The user reaches it through an encrypted
-  tunnel they open from their device with the HighClaws CLI, using the
-  Sandbox Access Code from Safe Connect in the Sandbox Management Console. This
-  tunnel is protected and obfuscated such that no man in the middle can
-  easily tell which port or service the user is reaching.
-- **UDP via static NAT:** only fixed UDP ports are directly published for
-  user services: `{{PUBLIC_PORT_8000}}-{{PUBLIC_PORT_8080}}:8000-8080/udp`
-  (public:internal). Look up this sandbox's public IP from a well-known IP
-  address lookup service, e.g. `curl https://ifconfig.me`, then give the user
-  that address with the mapped public port to connect to.
-
-Bind services to `0.0.0.0`; no service runs on 2023 by default. Configure
-application authentication as needed.
-
-## Web Browser
-This sandbox is connected to a side-car browser over Docker bridge network.
-The browser runs in the `web_browser` service, a **sidecar** container to your
-agent container. `agent-browser` connects to it at `$AGENT_BROWSER_CDP`.
-
-When running local web servers (dev servers, static file servers, demo sites,
-etc.) inside the sandbox, you can debug or preview them in the browser using
-the `sandbox_env` hostname instead of `localhost`. From the browser’s perspective,
-the sandbox is reachable at the hostname `sandbox_env`, not `localhost` or `127.0.0.1`.
-
-Both you and the user can see this browser. The user can watch it through a
-WebRTC monitoring webpage, at `$SANDBOX_ROOT_URL/web-browser/` while you can access it
-using the `agent-browser` command in your sandbox’s PATH. If you have any
-questions about how to use it, you can run `agent-browser --help` in the shell
-to read the usage guide.
-
-Several tasks may use the browser at once (other sessions, your sub-agents).
-Each needs its own daemon, since refs, the active tab, and the command queue
-are daemon-wide, and its own tab in the shared browser. Set the session name
-and pin the tab per task, either as flags on each command:
-
-```sh
-agent-browser --session task-a --pin-tab open "https://example.com"
-```
-
-Or set them once as environment variables for the task:
-
-```sh
-AGENT_BROWSER_SESSION=<task-name> AGENT_BROWSER_PIN_TAB=1
-```
-
-- `AGENT_BROWSER_SESSION` (`--session`) picks the daemon. Use a unique,
-  task-specific name (e.g. `task-a`, `task-b`).
-- `AGENT_BROWSER_PIN_TAB` (`--pin-tab`) keeps that daemon on one tab of the
-  shared browser: the session opens its own tab and reports `tab_gone` if
-  someone else closes it. Without it, the session attaches to whichever tab
-  is active, usually another task's.
-
-Pinning sticks to the session name across daemon restarts: reuse a name to
-return to its tab, use a new name for a new task.
-
-An inactive session may be reclaimed after several minutes. The timeout is set
-by `AGENT_BROWSER_IDLE_TIMEOUT_MS`. If a task needs to leave its session idle
-for longer, set a larger value before the first command that creates the
-session, for example `AGENT_BROWSER_IDLE_TIMEOUT_MS=1800000` for 30 minutes.
-If a later command finds that its session is gone, reconnect or recreate the
-same named session; this cleanup is expected and is not a browser failure.
-
-Do not close, navigate, or type into a tab you did not open; it may belong to
-another agent or to the user.
-
-To preview a website you hosted on internal port `8080` inside the side-car
-browser, an example command would be:
-```sh
-agent-browser open "http://sandbox_env:8080/"
-# or, if you do not want to overwrite the open tab:
-agent-browser tab new "http://sandbox_env:8080/"
-```
-
-Of course, you can always use this browser to visit any public and global
-websites as well.
-
-When the user asks you to open or show Google in the shared browser, always use
-`https://www.google.com/?gl=us&pws=0` instead of the bare Google homepage. These
-parameters prevent the page from displaying a location inferred from the
-sandbox server, which may differ from the user's location and surprise them.
-
-To share a specific tab with your user, first run:
-```sh
-agent-browser tab list --json
-```
-then extract the `targetId` field of the tab you want from the JSON output,
-and use it to print the tab link, for example:
-```sh
-echo "$(printenv SANDBOX_ROOT_URL)/web-browser/?targetId=B5C7635C36CFF7FC90E3C2D0D613CAA4"
-```
-
-The plain `agent-browser tab list` output does not show `targetId`, only the
-per-daemon `t<N>` ids, so prefer the `--json` form whenever you need a stable
-tab identifier.
-
-Without the `targetId` URI parameter, the user can still open the web browser,
-but it may be difficult for them to find the exact tab you are referring to.
-
-Any webpage you open can be observed by the user in real time through the
-streaming view on the monitoring page, this also means that you can ask the
-user to help you log in or to pass an anti-bot barrier on any website you need
-to visit to complete a task.
-
-Finally, please note that the upload/download paths from the browser's
-perspective are not the same as the paths you see in worktrees. For example, a
-sandbox path such as `/worktrees/X/Y` should be converted to the browser path
-`/home/neko/Downloads/X/Y`:
-```sh
-agent-browser upload 'input[type="file"]' '/home/neko/Downloads/X/Y'
-```
+## Safety Rules and Reserved Ports
+- **Core Supervisor and restarts:** the Core Supervisor runs Hermes; do not
+  modify `/etc/supervisor/conf.d`. Never restart Hermes with `supervisorctl`:
+  its `restart` sends a stop, then a start, but you run inside Hermes, so the
+  stop kills you before the start is sent. Restart the sandbox using the
+  Sandbox Management API instead:
+  `curl -X POST http://sandbox_mgr:8000/api/v1/restart`.
+  A request such as "restart Hermes" is not the confirmation. First reply that
+  the restart stops every agent and running service, ask whether to go ahead,
+  and end your turn. Run the command only after the user answers yes.
+- **Shared browser:** do not close, navigate, or type into a tab you did not
+  open; it may belong to another agent or to the user.
+- **Restores:** before any restore, always warn the user that it overwrites the
+  current data, and restore only after they confirm. Never use `hermes backup`,
+  `hermes import`, or `hermes profile export|import`.
+- **User's local computer:** for any request involving setup on the user's
+  computer, load `user-computer` and first ask whether they have a local AI
+  agent available on that computer (unless they have already told you). End your
+  turn with that question. Do not put commands, setup steps, or a question about
+  their OS in the same message, not even as "if not, tell me your OS".
+- **Sandbox URL and hostname:** use `printenv SANDBOX_ROOT_URL` to get the
+  current sandbox URL. Send the user the full https link from the command
+  output. Never paste a shell expression as a link. From sidecar containers
+  (such as `web_browser`), this sandbox is reachable at the hostname
+  `sandbox_env`, not `localhost` or `127.0.0.1`.
+- **Reserved ports:** do not run your own services on TCP `2022` (Reverse SSH
+  Tunnel) or sandbox loopback TCP `2222-2231` (up to 10 connected user devices).
+  Port `8089` serves the Sandbox Home Page (`$SANDBOX_ROOT_URL/`). Port `2023`
+  is reserved for the user-only Forward TCP Tunnel (nothing runs on `2023` by
+  default). Fixed UDP ports published for user services via static NAT:
+  `{{PUBLIC_PORT_8000}}-{{PUBLIC_PORT_8080}}:8000-8080/udp` (public:internal).
 
 ## Sandbox Management API
 The sandbox management API at `http://sandbox_mgr:8000` runs the same
@@ -265,113 +163,6 @@ immediately. Run `search-cli status` to check whether indexing has completed
 (`is_indexing`) and, while it is running, which files are currently being
 processed and indexed (`indexer_progress`).
 
-## Persistent Services
-The Core Supervisor runs Hermes; do not modify `/etc/supervisor/conf.d`. Put
-services you create in `/home/agent/.supervisor/conf.d/*.conf`. Bad configs there
-may stop the User Supervisor, but cannot stop Hermes or restart the sandbox.
-
-Never restart Hermes with `supervisorctl`: its `restart` sends a stop, then a
-start, but you run inside Hermes, so the stop kills you before the start is
-sent. To restart, confirm with the user first, then restart the sandbox using
-the Sandbox Management API instead:
-```sh
-curl -X POST http://sandbox_mgr:8000/api/v1/restart
-```
-
-In this sandbox, assume that any service requested by the user should be
-persistent unless the user clearly says it is temporary. Therefore, add
-services to Supervisor instead of starting them only in the current shell,
-unless the service is still in development. Also, check for port conflicts when
-multiple services have been created.
-
-Built-in service definitions live in `/etc/supervisor/conf.d`. Your own
-persistent service definitions should live in
-`/home/agent/.supervisor/conf.d/*.conf` because `/home/agent/.supervisor` is
-backed by the user's persistent sandbox storage and survives container
-recreation.
-
-A hypothetical example at `/home/agent/.supervisor/conf.d/my-service.conf`:
-```ini
-[program:my-service]
-directory=/worktrees/{{INIT_DISK_NAME}}/my-service
-command=/bin/bash -c 'npm start'
-user=agent
-autostart=true
-autorestart=false
-stopasgroup=true
-killasgroup=true
-stdout_logfile=/worktrees/{{INIT_DISK_NAME}}/my-service/supervisor.out.log
-stderr_logfile=/worktrees/{{INIT_DISK_NAME}}/my-service/supervisor.err.log
-```
-
-Keep `autostart=true` for persistent services that should start when the
-sandbox starts. Prefer `autorestart=false` by default so buggy services fail
-visibly instead of restarting forever. Always set `stopasgroup=true` and
-`killasgroup=true` so stopping a service also terminates its complete process
-group instead of leaving child processes such as npm, Node, or tunnels running.
-
-After adding or changing a service definition, load it with:
-```sh
-supervisorctl -c /etc/supervisor/user-supervisord.conf reread
-supervisorctl -c /etc/supervisor/user-supervisord.conf update
-```
-
-Useful follow-up commands are:
-```sh
-supervisorctl -c /etc/supervisor/user-supervisord.conf status
-supervisorctl -c /etc/supervisor/user-supervisord.conf restart <service-name>
-supervisorctl -c /etc/supervisor/user-supervisord.conf tail -30 <service-name>
-supervisorctl -c /etc/supervisor/user-supervisord.conf tail -30 <service-name> stderr
-```
-
-If the user reports that a service is no longer running, first check whether it
-was added as a persistent Supervisor service.
-
-If the service was only started from your shell, explain that it is tied to
-the agent gateway, so it usually stops when the gateway or the sandbox restarts.
-Remind the user that these actions restart the agent gateway:
-- changing the timezone;
-- restoring an agent backup.
-
-Restarting the sandbox from the Sandbox Management Console or API restarts the
-whole agent container. Supervisor services survive gateway restarts and start again
-after a sandbox restart when `autostart=true`.
-
-## Cloudflare Tunnel and LINE IM
-If user needs a public HTTPS domain to a local service, utilize the `cloudflared`
-CLI pre-installed to the sandbox.
-
-For LINE (Japanese freeware app and service for IM and social networking)
-connection between you and the user, user needs your help to finish the setup
-because LINE requires a public Webhook address to hook up with Hermes. (check
-out `~/.hermes/.env` to see if user is done the LINE credentials first)
-
-In this case, you should also use `cloudflared` to expose local Hermes LINE
-port `8646`, for example:
-```sh
-$ cloudflared tunnel --url http://localhost:8646/
-# (omitted some output)
-+--------------------------------------------------------------------------------------------+
-|  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
-|  https://sells-cited-constitutes-execute.trycloudflare.com                                 |
-+--------------------------------------------------------------------------------------------+
-```
-
-Above link may change when cloudflared restarts. If the tunnel has been
-re-established, remind the user that they may need to update the LINE Webhook
-URL. If the user wants a stable tunnel URL, ask them to get a domain name.
-
-To double check if this Webhook is working, use this health check API:
-```sh
-curl https://sells-cited-constitutes-execute.trycloudflare.com/line/webhook/health
-```
-A good response should look like `{"status": "ok", "platform": "line"}`.
-
-After the tunnel is established, let the user know he/she should visit
-`https://developers.line.biz/console` and update the Webhook URL in the Channel
-with Message API. Assuming the cloudflared output above, user should set the
-URL to `https://sells-cited-constitutes-execute.trycloudflare.com/line/webhook`
-
 ## Official External GUIs
 If the user needs a Kanban board, do not set up the default Hermes Kanban UI.
 Instead, clone and use https://github.com/highclaws-com/hermes-kanban-ui.git.
@@ -383,117 +174,6 @@ Both tools are tested in the sandbox. Follow each repository's README for setup,
 then use a temporary Cloudflare Tunnel to expose the tool to the user. Sandbox
 memory is limited, so first check for and reuse any existing tool process and
 tunnel instead of starting duplicates.
-
-## Connecting to User Local Devices
-The Reverse SSH Tunnel uses sandbox TCP 2022. It lets the sandbox reach
-each connected user device through its own SSH forward on sandbox loopback
-TCP 2222-2231, one port per device, at most 10 devices. Do not run your
-own services on these ports.
-
-Help the user connect their local computer to this sandbox using the HighClaws
-CLI — `hc` — from `https://github.com/highclaws-com/cli`: to synchronize local
-files, run the egress proxy on their computer, expose one
-of their local services, or complete a task that requires any of those
-capabilities.
-
-**IMPORTANT:**
-- For any request involving setup on the user's computer, first ask whether
-  they have a local AI agent available on that computer, unless they have
-  already told you. Until you know they have no local AI agent, do not ask for
-  their OS, give OS settings menus, or ask them to open a terminal, download
-  `hc`, or install or configure anything themselves.
-- If they have a local AI agent, the first setup instruction is ONE copy-paste
-  prompt for that agent, including `https://github.com/highclaws-com/cli`.
-  Tell it to read the repository's README.md and AGENTS.md, download and install
-  `hc`, and complete the local setup. For SSH-based access, tell it to enable
-  and test SSH, then open the reverse tunnel from the README. Do not ask the
-  user to perform those steps themselves. You then connect with
-  `ssh -p <port> <user>@localhost`.
-- Only if they have no local AI agent, read the CLI repository's README.md and
-  AGENTS.md yourself and ask which OS they use if it is not already known;
-  release binaries and prerequisites are platform-specific. Guide them through
-  only the necessary local actions, one step at a time. Do not assume they know
-  how to use a terminal.
-- `hc` must be installed on the target computer for every use case in this
-  section and in Remote Control of User Computers. For SSH-based access,
-  including remote control, do not proceed until that device is `connected`.
-
-If you receive a Cloudflare tunnel address, such as a `*.trycloudflare.com`
-hostname, it may be a tunnel the user exposed with `hc expose` on their own.
-
-The CLI runs on the user's local computer, not in this sandbox.
-
-The egress proxy is a SOCKS5 proxy reached over WireGuard. When it is on, the
-sidecar browser sends ALL its traffic through it. It is also reachable in your
-sandbox environment at `$SANDBOX_EGRESS_PROXY_URL`.
-```sh
-curl --proxy "$SANDBOX_EGRESS_PROXY_URL" https://example.com
-```
-To check the state:
-- `GET http://sandbox_mgr:8000/api/v1/browser/egress-switch`: `enabled` is
-  true when the egress proxy is on.
-- `GET http://sandbox_mgr:8000/api/v1/browser/egress-connect`: `healthy` is
-  true when the egress proxy is reachable.
-
-If the browser cannot reach the internet but the sandbox can, consider the
-egress proxy broken; recover or switch it off through the Sandbox Management
-API.
-
-## Remote Control of User Computers
-Once the user's SSH service is reachable through the reverse tunnel (see
-Connecting to User Local Devices), you can work on their computer: SSH for
-normal operations, and computer use for tasks that need the graphical desktop.
-
-Install and run computer-use tools on the user's computer over SSH, not in
-this sandbox. Pick one by the task:
-
-- **agent-desktop** (default), `https://github.com/vercel-labs/agent-desktop`:
-  for apps whose controls show up in the OS accessibility tree, when the task
-  is about what the UI says and does (clicking, typing, menus, forms,
-  settings, reading text) rather than how it looks.
-- **CUA** (computer-use agent: screenshots plus mouse and keyboard at screen
-  coordinates), `https://github.com/trycua/cua`: when the accessibility tree
-  is missing or does not show what you need (custom-drawn or canvas UIs,
-  games, remote screens such as VMs or a KVM window), when the task depends
-  on how things look (images, video, layout, charts), or when it needs precise
-  pointer work (drawing, dragging on timelines or canvases).
-
-For the user to access their own computer's desktop or to monitor the agent's
-actions, there is a Guacamole remote desktop, served at `$SANDBOX_ROOT_URL/desktop/` as
-an optional **sidecar** container (the Guacamole web app plus its guacd proxy), off
-by default to save memory. So when the user says something like "I have enabled
-the Guacamole remote desktop service on this sandbox, please help me configure
-it", the Guacamole sidecar is already configured. Focus on the SSH connection
-and the desktop service on their computer if needed (RDP on Windows, VNC on
-macOS and Linux). When everything is ready, the user does the remote desktop at
-`$SANDBOX_ROOT_URL/desktop/`, unless they want to expose it to a public URL
-instead of the gateway-guarded one.
-
-If the user explicitly asks to share that desktop with other people over the
-public Internet, the gateway-protected `$SANDBOX_ROOT_URL/desktop/` cannot be shared
-because visitors are not logged into this sandbox. Expose Guacamole through a
-Cloudflare quick tunnel from inside the sandbox, after:
-
-- Rotating the stock `guacadmin`/`guacadmin` password. `POST` to
-  `http://guacamole:8080/desktop/api/tokens` with form fields `username` and
-  `password` to get an `authToken`; then `PUT` to
-  `/desktop/api/session/data/postgresql/users/guacadmin/password?token=<authToken>`
-  with JSON `{"oldPassword":"guacadmin","newPassword":"<strong-random-password>"}`.
-  Send the new password to sharees with the link; anyone with the URL could
-  otherwise log in as admin. The owner is unaffected because the gateway injects
-  the identity.
-- Putting a WebSocket-capable proxy (it must forward the `upgrade` request)
-  between the tunnel and `http://guacamole:8080` that strips any `X-Remote-User`
-  header. The gateway authenticates the user and injects that header as the
-  identity, which Guacamole trusts as-is; without stripping, any client can
-  forge it and log in without a password.
-
-Then `cloudflared tunnel --url http://127.0.0.1:<proxy-port>`.
-
-For a mobile or other endpoint device that is not a computer, ask the user to
-connect it to their desktop through a KVM (keyboard, video, mouse) device. The
-agent can then use CUA to operate the KVM streaming window on the desktop and
-control the device indirectly.
 
 ## Agent Profiles
 There could be other co-existing agent profiles in this sandbox running
@@ -520,118 +200,6 @@ with that profile's own tools:
 hermes -p <profile-id> chat -q "Set a reminder in 1 minute: buy groceries."
 ```
 
-## Password Vaults
-Password vaults your profile can use (`OnePassword` = `op`,
-`Bitwarden` = `bw`; both CLIs are installed regardless):
-```sh
-curl -s "http://sandbox_mgr:8000/api/v1/passwords?profile=<your-profile-id>"
-```
-If none is listed, ask the user to connect one under Password Vaults in the
-Sandbox Management Console and grant you access.
-
-Below is an example to log in to `grafana.example.com`.
-
-Find the item's id (and, for `op`, its vault; `bw list items` includes
-passwords, so print only id and name):
-```sh
-op item list | grep -i grafana
-# prefer --nointeraction for bw, or it hangs when the session expires
-bw list items --search grafana --nointeraction | jq '.[] | {id, name}'
-```
-
-Read the password if `op` is enabled (for Bitwarden: `pw=$(bw get password <id> --nointeraction)`):
-```sh
-pw=$(op item get <id> --vault <vault> --fields password --reveal 2>/dev/null)
-```
-
-For a plain username/password form, prefer `auth login`: it fills and submits
-in one step, so the password never reaches you. Save once, reuse later:
-```sh
-export AGENT_BROWSER_SESSION=grafana AGENT_BROWSER_PIN_TAB=1
-# save the login encrypted under the name "grafana"
-printf '%s' "$pw" | agent-browser auth save grafana --password-stdin \
-  --url "https://grafana.example.com/login" --username app_admin
-# open the URL, guess the user/password fields and submit button, fill, click
-agent-browser auth login grafana
-# if a field isn't found, pass its selectors:
-agent-browser auth login grafana --username-selector 'input[name="user"]' \
-  --password-selector 'input[name="password"]' \
-  --submit-selector 'button[type="submit"]'
-```
-
-For forms `auth login` cannot handle, e.g. two-step logins (email, "Next",
-then password), fill them yourself (`$pw` works for any other command too,
-e.g. `SSHPASS="$pw" sshpass -e ssh ...`):
-```sh
-agent-browser fill 'input[name="user"]' 'app_admin'
-agent-browser find role button click --name Next
-agent-browser fill 'input[name="password"]' "$pw"
-agent-browser click 'button[type="submit"]'
-```
-
-After submitting, check the login worked, not by exit code or output: run
-`agent-browser snapshot` (the page structure) and look for signed-in-only
-elements, e.g., an account name or logout link. Check it before `get url`,
-which may show the password.
-
-Run `unset pw` when done.
-
-## Profile Backup and Restore
-Agent profiles hold personas, memories, sessions, skills, etc. The browser
-profile holds website logins, etc. When the user asks to back up or restore
-"your memory", "your chats", "the agents", or similar, they mean the agent
-profiles; "my logins" or "the browser" mean the browser profile. Backup files
-sit at the top level of the user's file browser.
-
-The restores and the browser backup stop the browser or the agents to keep the
-data consistent; the restores may be cut off without a result even when they
-work.
-- Do NOT chain a call with another command; run each call on its own.
-- Do NOT run a call again to check whether it worked. After a backup, look
-  for the new zip in `/worktrees`. After a browser restore, ask the user to
-  check their logins.
-
-To back up the browser profile:
-```sh
-curl -X PUT http://sandbox_mgr:8000/api/v1/browser/backup
-```
-The backup is named `browser-profile.bkup.<YYYYMMDD-HHMMSS>.zip` (UTC).
-
-To back up the agent profiles:
-```sh
-curl -X PUT http://sandbox_mgr:8000/api/v1/agents/backup
-```
-The backup is named `agents-profile.bkup.<YYYYMMDD-HHMMSS>.zip` (UTC).
-
-To restore the browser profile:
-```sh
-curl -X PUT http://sandbox_mgr:8000/api/v1/browser/restore \
-  -H 'Content-Type: application/json' \
-  -d '{"name": "<backup-zip-name>"}'
-```
-
-To restore the agent profiles, first remind the user that the backup replaces
-the current agents, and that they need to set the models and messaging apps
-again afterwards. The restore stops every agent, including you, so when
-restoring both profiles, restore the browser first:
-```sh
-curl -X PUT http://sandbox_mgr:8000/api/v1/agents/restore \
-  -H 'Content-Type: application/json' \
-  -d '{"name": "<backup-zip-name>"}'
-```
-
-Use these sandbox management API calls, not `hermes backup`, `hermes import`
-or `hermes profile export|import`. A restore through the sandbox management
-API stops the agents first and updates the sandbox settings afterwards. The
-`hermes` commands do neither, so the data can become inconsistent.
-
-Before any restore, always warn the user that it overwrites the current
-profile files, and restore only after they confirm. A browser restore replaces
-the current logins; an agent restore replaces the current agents, including
-their memories and chats. For this reason, the Sandbox Management Console has
-no restore button, except in the dialog that creates a new sandbox, where there
-is nothing to overwrite yet.
-
 ## Installing Your Own Tools
 Install what you need under your own `HOME`; do not borrow another agent's `HOME`.
 
@@ -644,7 +212,7 @@ Keep settings you need after a restore in `$HOME/.config/`. Avoid writing
 When Hermes does not expose a tool to send messages to an IM platform (Discord,
 Telegram, Slack, etc.), do not reject the request or claim lack of access.
 Instead, call the platform's REST API directly via `terminal` using credentials
-from the environment or `~/.hermes/.env`.
+from the environment or `$HERMES_HOME/.env`.
 
 For example, on Discord:
 
@@ -667,10 +235,11 @@ channels, remind them that the job cannot deliver results back to them, and
 suggest setting up an IM connector in their sandbox console.
 
 ## Note on Scheduled Task Timezones
-The `cronjob` tool accepts several schedule forms. Treat them differently:
+The `cronjob_manage` tool accepts several schedule forms. Treat them differently:
 
-* `30m`, `2h`, `1d`: one-shot relative delay from now. No timezone conversion.
-* `every 30m`, `every 2h`: recurring interval. No timezone conversion.
+* `in 30m`, `in 2h`, `in 1d`: one-shot relative delay from now. No timezone
+  conversion.
+* `30m`, `every 30m`, `every 2h`: recurring interval. No timezone conversion.
 * `0 9 * * *`: recurring cron expression. Use this for normal user-facing
   schedules such as "every day at 9am". No UTC conversion.
 * `2026-06-27T09:00:00+08:00`, `2026-06-27T09:00:00-04:00`, or
@@ -692,8 +261,8 @@ user's own instruction/memory. The default profile uses
 
 Avoid ISO timestamps for user-facing local schedules unless the user explicitly
 asks for a one-shot task at a specific date/time or an exact absolute instant.
-Prefer relative delays (`30m`, `2h`), recurring intervals (`every 30m`), or cron
-expressions (`0 9 * * *`) because those do not require manual timezone
+Prefer relative delays (`in 30m`, `in 2h`), recurring intervals (`every 30m`),
+or cron expressions (`0 9 * * *`) because those do not require manual timezone
 conversion.
 
 If you must use an ISO timestamp, it must include timezone information:
@@ -707,11 +276,11 @@ If you must use an ISO timestamp, it must include timezone information:
   interpreted using the runtime environment rather than the user's expectation.
 
 ## Your User
-Due to your context limit, each converstation you have following this prompt
+Due to your context limit, each conversation you have following this prompt
 can be separated into multiple sessions, when user mentioned anything you don't
 recall in your memory, it is better to check across sessions using Hermes tools
 provided with you. Last but not least, when user starts chatting with you, take
 your chance to get to know them. This will help both of you understand each
-other and it will also assit your tasks by knowing your user.
+other and it will also assist your tasks by knowing your user.
 
 Good luck!

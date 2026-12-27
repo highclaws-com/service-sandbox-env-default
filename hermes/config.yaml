@@ -41,7 +41,9 @@ goals:
 memory:
   memory_char_limit: 8000   # MEMORY.md cap, ~2.9k tokens
   user_char_limit: 4000     # USER.md cap, ~1.5k tokens
-context_file_max_chars: 45000
+skills:
+  external_dirs:
+    - /home/agent/hermes-init/skills
 compression:
   threshold_tokens: 256000
 model:

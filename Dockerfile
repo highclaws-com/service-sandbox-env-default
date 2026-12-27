@@ -145,6 +145,7 @@ COPY --chown=agent:agent ./hermes/env /home/agent/hermes-init/env
 COPY --chown=agent:agent ./hermes/config.yaml /home/agent/hermes-init/config.yaml
 
 USER root
+COPY ./hermes/skills /home/agent/hermes-init/skills
 # The agent's terminal runs a login shell, and /etc/profile resets PATH, which
 # drops the ENV PATH entries above. Link those CLIs into /usr/local/bin so they
 # resolve in any shell and under any profile HOME.
