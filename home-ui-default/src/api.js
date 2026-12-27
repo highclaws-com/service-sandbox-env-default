@@ -35,6 +35,13 @@ const withJson = (method, body) => ({
 export const listAgents = () =>
   json('/mgr/api/v1/agents').then((res) => res.agents)
 
+export async function voiceSession(sdp, signal) {
+  const res = await fetch('/mgr/api/v1/voice/session', { ...withJson('POST', { sdp }), signal })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.detail)
+  return data
+}
+
 // Web chats of one agent -> [{id, title, preview, pinned, last_active}].
 // source=api_server excludes chats from messaging apps.
 export const listSessions = (profile) =>

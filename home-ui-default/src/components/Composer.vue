@@ -53,6 +53,10 @@
     <label class="chip attach" :title="t('attach')">
       📎<input type="file" multiple hidden @change="addFiles($event.target.files); $event.target.value = ''">
     </label>
+    <VoiceCall v-if="state.voice" />
+    <button v-else-if="hasCodex" type="button" class="chip attach"
+      :title="t('voice_start')" :aria-label="t('voice_start')"
+      :disabled="busy || !currentAgent()?.model" @click="state.voice = true">🎙️</button>
     <button v-if="busy" type="button" class="send stop" @click="stop">■ {{ t('stop') }}</button>
     <button v-else class="send" :disabled="!canSend">{{ t('send') }} ➤</button>
   </form>
@@ -64,10 +68,12 @@ import { useTranslation } from 'i18next-vue'
 import { state, currentAgent, selectProfile, send, stop } from '../store'
 import { upload, filePreviewUrl } from '../api'
 import { agentLook } from '../avatar'
+import VoiceCall from './VoiceCall.vue'
 
 const { t } = useTranslation()
 
 const agent = computed(() => currentAgent() && agentLook(currentAgent(), t))
+const hasCodex = computed(() => state.agents.some((a) => a.model?.provider === 'openai-codex'))
 // Every profile as shown in the picker: [{id, name, avatar, color}].
 const looks = computed(() => state.agents.map((a) => agentLook(a, t)))
 const busy = computed(() => Boolean(state.runs[state.sessionId]))
@@ -77,7 +83,7 @@ const files = ref([])
 let nextFileId = 0
 let uploading = false
 const canSend = computed(() =>
-  (text.value.trim() || files.value.length) &&
+  !state.voice && (text.value.trim() || files.value.length) &&
   files.value.every((item) => item.status === 'success')
 )
 const dragDepth = ref(0)

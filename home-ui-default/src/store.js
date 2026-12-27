@@ -19,6 +19,7 @@ export const state = reactive({
   sessions: [],
   // Open chat; null is a new chat that is created on its first message.
   sessionId: null,
+  voice: false,
   // Session id -> chat entries, for every chat opened in this page.
   entries: {},
   // Session id -> {runId} while the agent works on that chat.
@@ -71,6 +72,7 @@ export async function loadSessions() {
 }
 
 export async function selectProfile(id) {
+  state.voice = false
   state.profile = id
   localStorage.setItem(PROFILE_KEY, id)
   await loadSessions()
@@ -84,6 +86,7 @@ export async function selectProfile(id) {
 }
 
 export async function openSession(id) {
+  state.voice = false
   // A chat with a running turn keeps its live entries.
   if (id && !state.runs[id]) {
     state.entries[id] = historyEntries(await api.listMessages(state.profile, id))
@@ -99,7 +102,7 @@ export async function togglePin(session) {
 export async function removeSession(session) {
   await api.deleteSession(state.profile, session.id)
   delete state.entries[session.id]
-  if (state.sessionId === session.id) state.sessionId = null
+  if (state.sessionId === session.id) await openSession(null)
   await loadSessions()
 }
 
@@ -118,11 +121,12 @@ export async function answerApproval(entry, choice) {
 // 2. 'assistant.delta': the agent's message grows in place while it streams.
 // 3. 'tool.*': a tool card per call, from running to done or failed.
 // 4. 'run.completed': 👀 becomes ✅; a failure or stop becomes ❌.
-export async function send(text) {
+export async function send(text, signal) {
   const profile = state.profile
   let id = state.sessionId
   if (!id) {
     id = (await api.createSession(profile)).id
+    if (signal?.aborted) return
     state.entries[id] = []
     state.sessionId = id
   }
@@ -132,6 +136,8 @@ export async function send(text) {
   state.runs[id] = { runId: null }
   // The agent message currently receiving deltas; a tool call ends it.
   let reply = null
+  let answer
+  let completed = false
   const endReply = () => {
     if (reply) reply.streaming = false
     reply = null
@@ -176,14 +182,18 @@ export async function send(text) {
     },
     // The final reply text; it replaces the streamed text of the same message.
     'assistant.completed': (data) => {
+      answer = data.content || reply?.text
       if (reply) {
-        reply.text = data.content || reply.text
+        reply.text = answer
         endReply()
       } else if (data.content) {
         say(data.content)
       }
     },
-    'run.completed': () => { mine.reaction = '✅' },
+    'run.completed': () => {
+      mine.reaction = '✅'
+      completed = true
+    },
     'run.failed': () => { mine.reaction = '❌' },
     'run.cancelled': () => { mine.reaction = '❌' },
     error: (data) => {
@@ -209,4 +219,5 @@ export async function send(text) {
     delete state.runs[id]
   }
   if (state.profile === profile) await loadSessions()
+  if (completed) return answer
 }
