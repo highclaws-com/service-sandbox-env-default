@@ -9,14 +9,18 @@ let events
 // If the tab is visible, then listen for new builds, else stop listening.
 function connect() {
   events?.close()
+  const firstLoad = !loaded
   // visible => hidden: keep the stream closed.
-  // hidden => visible, or first load: open a new stream.
-  if (!document.hidden) {
+  // hidden => visible, or first load (even if hidden): open a new stream.
+  if (firstLoad || !document.hidden) {
     // SSE: one HTTP GET whose response stays open, so the server keeps sending.
     events = new EventSource('/page-version')
     events.onmessage = ({ data }) => {
       loaded ??= data
       outdated.value = data !== loaded
+      // When the page first loads IN A HIDDEN TAB, save `data`,
+      // then close the stream to free up the connection.
+      if (document.hidden) events.close()
     }
     events.onerror = () => {
       events.close()
