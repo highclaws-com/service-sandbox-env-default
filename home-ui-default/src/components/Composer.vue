@@ -63,7 +63,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { state, currentAgent, selectProfile, send, stop } from '../store'
 import { upload, filePreviewUrl } from '../api'
@@ -82,9 +82,16 @@ const text = ref('')
 const files = ref([])
 let nextFileId = 0
 let uploading = false
+const sending = ref(0)
 const canSend = computed(() =>
   !state.voice && (text.value.trim() || files.value.length) &&
   files.value.every((item) => item.status === 'success')
+)
+// If there is text, a file, or a message being sent, then set state.drafting
+// to true, else to false.
+watch(
+  () => Boolean(text.value || files.value.length || sending.value),
+  (drafting) => { state.drafting = drafting }
 )
 const dragDepth = ref(0)
 const pickerOpen = ref(false)
@@ -175,11 +182,13 @@ async function submit() {
     text.value.trim(),
     ...files.value.map((item) => t('attached', { path: `/worktrees${item.path}` }))
   ].join('\n').trim()
+  sending.value++
   text.value = ''
   files.value = []
   await nextTick()
   grow()
   // Failures inside a turn show in the chat; this catches the rest, e.g. creating the chat.
   await send(message).catch((err) => alert(err.message))
+  sending.value--
 }
 </script>

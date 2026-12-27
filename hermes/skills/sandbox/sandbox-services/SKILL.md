@@ -22,8 +22,14 @@ run by the User Supervisor service `home-ui-default`. Modify it freely as the
 user asks; for something dramatically different, replace it with a new UI
 service.
 
-After applying UI changes, remind the user to refresh their browser to see
-the updates.
+After `npm run build`, open pages of this app reload themselves:
+
+- `server.py` streams the modified time of `dist/index.html` at `/page-version`.
+- `src/liveReload.js` reloads the page when that time changes. It holds off
+  while you are replying, while the user is on a voice call, or while the
+  message box has unsent text or files.
+
+The page also has a Refresh button. A new UI service starts without either.
 
 Focus only on making the page work inside this sandbox, e.g.
 `curl http://sandbox_env:8089/foo/bar`. Routing outside the sandbox is

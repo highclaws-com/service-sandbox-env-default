@@ -4,6 +4,7 @@ import I18NextVue from 'i18next-vue'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import App from './App.vue'
 import './style.css'
+import './liveReload'
 
 import en from './locales/en-US.json'
 import de from './locales/de-DE.json'

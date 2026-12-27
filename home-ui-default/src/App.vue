@@ -49,7 +49,7 @@
 // Do not remove comments: they are the documentation, see ../README.md.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { currentAgent, loadAgents, loadSessions } from './store'
+import { currentAgent, loadAgents, loadSessions, recoverSession } from './store'
 import { agentLook } from './avatar'
 import SessionList from './components/SessionList.vue'
 import ChatLog from './components/ChatLog.vue'
@@ -92,6 +92,7 @@ onMounted(async () => {
   try {
     await loadAgents()
     await loadSessions()
+    await recoverSession()
   } catch (err) {
     loadError.value = err.message
   }

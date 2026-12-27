@@ -1,10 +1,11 @@
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import * as api from './api'
 
 // Do not remove comments: they are the documentation, see ../README.md.
 
 // localStorage key of the agent profile picked last, e.g. 'writer'.
 const PROFILE_KEY = 'home.profile'
+const SESSION_KEY = 'home.session'
 
 // The whole page state. Chat entries are what the log renders, one of:
 //   {kind: 'text', who: 'user'|'agent', text, ts, reaction, streaming}
@@ -22,11 +23,18 @@ export const state = reactive({
   // Open chat; null is a new chat that is created on its first message.
   sessionId: null,
   voice: false,
+  drafting: false,
   // Session id -> chat entries, for every chat opened in this page.
   entries: {},
   // Session id -> {runId} while the agent works on that chat.
   runs: {}
 })
+
+// Save the session id, so recoverSession() can recover it after a live reload.
+watch(
+  () => state.sessionId,
+  (id) => { sessionStorage.setItem(SESSION_KEY, id ?? '') }
+)
 
 // The selected profile's {id, display_name}; undefined until agents load.
 export const currentAgent = () =>
@@ -95,6 +103,9 @@ export async function openSession(id) {
   }
   state.sessionId = id
 }
+
+export const recoverSession = () =>
+  openSession(sessionStorage.getItem(SESSION_KEY) || null)
 
 export async function togglePin(session) {
   await api.updateSession(state.profile, session.id, { pinned: !session.pinned })
