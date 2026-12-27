@@ -38,8 +38,10 @@ fi
 # How each app/sandbox_env_default/hermes/ entry reaches the sandbox:
 #   AGENTS.md  provisioner -> /home/agent/AGENTS.md
 #   fork/      image -> /home/agent/hermes
-#   skills/    image -> /home/agent/hermes-init/skills (shared external_dirs)
-#   the rest   image -> hermes-init/ owned by copy-hermes-init.sh:
+#   skills/    image -> /home/agent/hermes-init/skills, not copied: every agent
+#              reads it there through `skills.external_dirs` in config.yaml
+#   the rest   image -> /home/agent/hermes-init/, then copy-hermes-init.sh
+#              copies it to:
 #     hooks/, plugins/  every agent, on every start
 #     SOUL.md, config.yaml  every new agent
 #     env, cron job         the initial default agent only
