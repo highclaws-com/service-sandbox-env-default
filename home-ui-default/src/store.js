@@ -3,7 +3,7 @@ import * as api from './api'
 
 // Do not remove comments: they are the documentation, see ../README.md.
 
-// localStorage key of the agent profile picked last, e.g. 'writer'.
+// sessionStorage keys of this tab's agent profile, e.g. 'writer', and open chat.
 const PROFILE_KEY = 'home.profile'
 const SESSION_KEY = 'home.session'
 
@@ -17,7 +17,7 @@ export const state = reactive({
   // agentLook() in avatar.js gives the name and avatar to show.
   agents: [],
   // Profile the composer talks to; the session list shows its chats.
-  profile: localStorage.getItem(PROFILE_KEY) || 'default',
+  profile: sessionStorage.getItem(PROFILE_KEY) || 'default',
   // Web chats of the selected profile, most recently active first.
   sessions: [],
   // Open chat; null is a new chat that is created on its first message.
@@ -84,7 +84,7 @@ export async function loadSessions() {
 export async function selectProfile(id) {
   state.voice = false
   state.profile = id
-  localStorage.setItem(PROFILE_KEY, id)
+  sessionStorage.setItem(PROFILE_KEY, id)
   await loadSessions()
   // Opens the profile's most recently active chat; a profile without chats
   // opens a new chat. Pinned chats may be listed out of recency order.
