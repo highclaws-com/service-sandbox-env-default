@@ -104,8 +104,15 @@ export async function openSession(id) {
   state.sessionId = id
 }
 
-export const recoverSession = () =>
-  openSession(sessionStorage.getItem(SESSION_KEY) || null)
+export async function recoverSession() {
+  const savedId = sessionStorage.getItem(SESSION_KEY)
+  try {
+    await openSession(savedId || null)
+  } catch {
+    // If the saved chat cannot be opened, then show a blank new chat.
+    state.sessionId = null
+  }
+}
 
 export async function togglePin(session) {
   await api.updateSession(state.profile, session.id, { pinned: !session.pinned })
