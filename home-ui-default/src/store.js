@@ -78,12 +78,17 @@ export async function loadAgents() {
 }
 
 export async function loadSessions() {
-  state.sessions = await api.listSessions(state.profile)
+  const profile = state.profile
+  // state.profile can change during await.
+  const sessions = await api.listSessions(profile)
+  if (profile === state.profile) state.sessions = sessions
 }
 
 export async function selectProfile(id) {
   state.voice = false
   state.profile = id
+  state.sessionId = null
+  state.sessions = []
   sessionStorage.setItem(PROFILE_KEY, id)
   await loadSessions()
   // Opens the profile's most recently active chat; a profile without chats
@@ -99,18 +104,19 @@ export async function openSession(id) {
   state.voice = false
   // A chat with a running turn keeps its live entries.
   if (id && !state.runs[id]) {
-    state.entries[id] = historyEntries(await api.listMessages(state.profile, id))
+    const messages = await api.listMessages(state.profile, id)
+    state.entries[id] = historyEntries(messages)
   }
   state.sessionId = id
 }
 
 export async function recoverSession() {
   const savedId = sessionStorage.getItem(SESSION_KEY)
+  if (!savedId) return
   try {
-    await openSession(savedId || null)
+    await openSession(savedId)
   } catch {
-    // If the saved chat cannot be opened, then show a blank new chat.
-    state.sessionId = null
+    // A failed recovery leaves the blank chat or the user's newer selection open.
   }
 }
 

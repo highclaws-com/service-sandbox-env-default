@@ -1,6 +1,8 @@
 """Serves the built home page (dist/) as the sandbox home page."""
 import functools
 import http.server
+import io
+import os
 import pathlib
 import select
 
@@ -10,6 +12,25 @@ INDEX = pathlib.Path(__file__).parent / 'dist' / 'index.html'
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def send_head(self):
+        path = self.path.partition('?')[0]
+        if path not in ('/', '/index.html'):
+            return super().send_head()
+
+        # Send data-page-version with the HTML so the frontend knows
+        # which version of index.html it loaded.
+        with INDEX.open('rb') as page:
+            version = os.fstat(page.fileno()).st_mtime_ns
+            tag = f'<html data-page-version="{version}"'
+            html = page.read().replace(b'<html', tag.encode(), 1)
+
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(html)))
+        self.end_headers()
+        return io.BytesIO(html)
+
     def do_GET(self):
         if self.path == '/page-version':
             self.stream_page_version()
@@ -19,6 +40,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def stream_page_version(self):
         self.send_response(200)
         self.send_header('Content-Type', 'text/event-stream')
+        self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         timeout = 3
         tab_closed = False

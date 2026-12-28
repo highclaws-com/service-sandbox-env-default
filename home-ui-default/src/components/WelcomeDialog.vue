@@ -23,14 +23,19 @@ import clawImage from '../assets/cute-claw-normal.png'
 
 const { t } = useTranslation()
 
-// localStorage key set to 'true' once the user asks not to see this again.
 const HIDE_KEY = 'home.welcome.hidden'
 
-const open = ref(localStorage.getItem(HIDE_KEY) !== 'true')
+const open = ref(
+  localStorage.getItem(HIDE_KEY) !== 'true' &&
+  sessionStorage.getItem(HIDE_KEY) !== 'true'
+)
 const hide = ref(false)
 
 function close() {
-  if (hide.value) localStorage.setItem(HIDE_KEY, 'true')
+  // Even with “Don't show this again” unchecked, save the dismissal in
+  // sessionStorage so a live reload won't reopen the welcome dialog.
+  const storage = hide.value ? localStorage : sessionStorage
+  storage.setItem(HIDE_KEY, 'true')
   open.value = false
 }
 </script>
