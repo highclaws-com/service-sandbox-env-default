@@ -18,8 +18,10 @@ style they like, so it reflects who they are. Help them decorate it exactly
 the way they want it.
 
 By default, it serves a default chat app in `/home/agent/home-ui-default/`,
-run by the User Supervisor service `home-ui-default`. Modify it freely as the
-user asks; for something dramatically different, replace it with a new UI
+run by the User Supervisor service `home-ui-default`. That folder is read-only
+and is replaced when the sandbox is recreated. To customize the page and keep
+the changes, copy the folder to a worktree and point `home-ui-default.conf` to
+the copy; for something dramatically different, replace it with a new UI
 service.
 
 After `npm run build`, open pages of this app reload themselves:
@@ -36,9 +38,8 @@ Focus only on making the page work inside this sandbox, e.g.
 handled automatically: `$SANDBOX_ROOT_URL/foo/bar` reaches port `8089`
 as `/foo/bar`, so you do not need to study or configure that routing.
 
-`/home/agent/home-ui-reference/` is the original source of the default chat app.
-Never edit it. Read its `README.md` before you change the app or build a new
-page: it says where the service APIs are documented and how to restore lost
+Read `/home/agent/home-ui-default/README.md` before you change the app or build a
+new page: it says where the service APIs are documented and how to restore lost
 code. Build the page with any framework or language.
 
 ## Exposing Services

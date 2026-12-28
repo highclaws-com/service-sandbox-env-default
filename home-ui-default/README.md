@@ -1,7 +1,10 @@
 # Default sandbox home page
 
-A Vue app that `server.py` serves from `dist/`. After changing the source, run
-`npm run build` here.
+A Vue app that `server.py` serves from `dist/`.
+
+`/home/agent/home-ui-default/` is the original. It is read-only and is replaced
+when the sandbox is recreated, so edit a copy in a worktree. After changing the
+source, run `npm run build` in the copy.
 
 ## The comments are the documentation
 Everything is documented in the source, next to the code it describes. There is
@@ -15,12 +18,6 @@ Good places to start:
 - `src/avatar.js`: how to draw the same agent avatars as the console.
 
 ## If you lose code or comments
-`/home/agent/home-ui-reference/` is the original source of this app. Never edit
-it; read it, compare with it, or copy files back from it:
-
-```sh
-cd /home/agent/home-ui-default
-diff -r /home/agent/home-ui-reference/src src
-cp /home/agent/home-ui-reference/src/api.js src/api.js
-npm run build
-```
+Compare your copy with the original, or copy files back from it. After the
+sandbox is recreated, the original may also have new features to add to your
+copy.
