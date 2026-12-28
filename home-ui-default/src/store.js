@@ -244,6 +244,7 @@ export async function send(text, signal) {
     endReply()
     delete state.runs[id]
   }
-  if (state.profile === profile) await loadSessions()
+  // Refresh the sidebar. The reply is fine even if this fails.
+  if (state.profile === profile) await loadSessions().catch(console.error)
   if (completed) return answer
 }
