@@ -761,10 +761,11 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0
     z-index: 5;
     background: color-mix(in srgb, var(--ink) 35%, transparent);
   }
+  .stage-title { display: none; }
   /* Topbar buttons stay on one row that the user swipes sideways. */
   .tools {
-    /* A full-width row under the title, so overflow scrolls inside it. */
-    flex: 1 1 100%;
+    /* Fills the row next to ☰, so overflow scrolls inside it. */
+    flex: 1;
     flex-wrap: nowrap;
     min-width: 0;
     overflow-x: auto;
