@@ -2,6 +2,7 @@
   "title": "Sandbox home page",
   "tagline": "a little world for me and my assistants",
   "new_chat": "New chat",
+  "toggle_chats": "Show or hide chats",
   "pinned": "Pinned",
   "recent": "Recent",
   "no_chats": "No chats yet. Say hi!",

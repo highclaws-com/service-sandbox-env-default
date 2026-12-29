@@ -1,8 +1,11 @@
 <template>
-  <div class="room">
+  <div class="room" :class="{ collapsed }">
     <SessionList :class="{ open: menuOpen }" @picked="menuOpen = false" />
     <!-- Shade behind the open session list on narrow screens; a tap closes the list. -->
     <div v-if="menuOpen" class="shelf-shade" @click="menuOpen = false"></div>
+    <button class="shelf-toggle" :title="t('toggle_chats')" @click="collapsed = !collapsed">
+      {{ collapsed ? '›' : '‹' }}
+    </button>
 
     <main class="stage">
       <header class="topbar">
@@ -65,12 +68,14 @@ const { t } = useTranslation()
 const THEMES = ['paper', 'night', 'candy']
 // localStorage key of the chosen mood, e.g. 'night'.
 const THEME_KEY = 'home.theme'
+const COLLAPSED_KEY = 'home.collapsed'
 
 const agent = computed(() => currentAgent() && agentLook(currentAgent(), t))
 // Side drawer shown on the right: 'browser', 'files' or null.
 const drawer = ref(null)
 // Session list visibility on narrow screens.
 const menuOpen = ref(false)
+const collapsed = ref(localStorage.getItem(COLLAPSED_KEY) === 'true')
 const loadError = ref('')
 // Theme passed by the Sandbox Management Console, mapped to a mood:
 // ?theme=dark -> 'night', ?theme=light -> 'paper'; absent -> undefined.
@@ -83,6 +88,8 @@ watch(theme, (name) => {
   document.documentElement.dataset.theme = name
   localStorage.setItem(THEME_KEY, name)
 }, { immediate: true })
+
+watch(collapsed, (value) => localStorage.setItem(COLLAPSED_KEY, value))
 
 const reload = () => window.location.reload()
 
