@@ -9,7 +9,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { voiceSession } from '../api'
-import { state, send } from '../store'
+import { state, send, steer } from '../store'
 
 const { t } = useTranslation()
 const audio = ref(null)
@@ -18,7 +18,14 @@ const label = computed(() => t(connected.value ? 'voice_end' : 'voice_cancel'))
 const controller = new AbortController()
 const peer = new RTCPeerConnection()
 const events = peer.createDataChannel('oai-events')
+const systemMessage =
+  'This message was spoken in a live voice call and may contain mis-hearings. ' +
+  'A voice model reads your reply aloud, so answer in short plain text without ' +
+  'markdown. When asked to read something aloud, reply with its full text ' +
+  'instead of generating audio, which the call cannot play.'
 let working = false
+// Tracks the last accepted request, so that the answer goes to the follow-up.
+let delegationId
 
 function hangUp() {
   if (!controller.signal.aborted) state.voice = false
@@ -45,11 +52,20 @@ async function handleEvent({ type, item, error }) {
   if (type !== 'delegation.created' || item?.type !== 'delegation' || item.target !== 'client') return
   const text = item.content?.filter((p) => p.type === 'input_text').map((p) => p.text).join('')
   if (!item.id || !text?.trim() || controller.signal.aborted) return
-  if (working) return speak(item.id, t('voice_busy'))
-  working = true
-  const answer = await send(text, controller.signal)
-  working = false
-  speak(item.id, answer || t('voice_incomplete'))
+  if (working) {
+    try {
+      await steer(text)
+      delegationId = item.id
+    } catch {
+      speak(item.id, t('voice_busy'))
+    }
+  } else {
+    working = true
+    delegationId = item.id
+    const answer = await send(text, controller.signal, systemMessage)
+    working = false
+    speak(delegationId, answer || t('voice_incomplete'))
+  }
 }
 
 function fail(error) {

@@ -69,10 +69,10 @@ export const listMessages = (profile, id) =>
 // Sends one message and calls onEvent(name, payload) for every SSE event until
 // the turn ends. Closing this request interrupts the agent's turn.
 // send() in store.js shows what each event means and carries.
-export async function streamChat(profile, id, message, onEvent) {
+export async function streamChat(profile, id, message, onEvent, systemMessage) {
   const res = await request(
     hermes(profile, `/api/sessions/${id}/chat/stream`),
-    withJson('POST', { message })
+    withJson('POST', { message, system_message: systemMessage })
   )
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
@@ -92,6 +92,12 @@ export async function streamChat(profile, id, message, onEvent) {
 
 export const stopRun = (profile, runId) =>
   json(hermes(profile, `/v1/runs/${runId}/stop`), { method: 'POST' })
+
+export const steerRun = (profile, runId, input) =>
+  json(
+    hermes(profile, `/v1/runs/${runId}/steer`),
+    withJson('POST', { input })
+  )
 
 // choice: one of the approval.request event's choices, e.g. 'once' or 'deny'.
 export const answerApproval = (profile, runId, choice, requestId) =>

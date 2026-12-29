@@ -57,7 +57,7 @@
     <button v-else-if="hasCodex" type="button" class="chip attach"
       :title="t('voice_start')" :aria-label="t('voice_start')"
       :disabled="busy || !currentAgent()?.model" @click="state.voice = true">🎙️</button>
-    <button v-if="busy" type="button" class="send stop" @click="stop">■ {{ t('stop') }}</button>
+    <button v-if="busy && !canSend" type="button" class="send stop" @click="stop">■ {{ t('stop') }}</button>
     <button v-else class="send" :disabled="!canSend">{{ t('send') }} ➤</button>
   </form>
 </template>
@@ -65,7 +65,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { state, currentAgent, selectProfile, send, stop } from '../store'
+import { state, currentAgent, selectProfile, send, steer, stop } from '../store'
 import { upload, filePreviewUrl } from '../api'
 import { agentLook } from '../avatar'
 import VoiceCall from './VoiceCall.vue'
@@ -176,19 +176,31 @@ function grow() {
 }
 
 async function submit() {
-  if (busy.value || !canSend.value) return
+  if (!canSend.value) return
   // The agent reads attachments from disk: 'hi' -> 'hi\nAttached file: /worktrees/uploads/a.png'.
   const message = [
     text.value.trim(),
     ...files.value.map((item) => t('attached', { path: `/worktrees${item.path}` }))
   ].join('\n').trim()
+  const draft = { text: text.value, files: files.value }
   sending.value++
   text.value = ''
   files.value = []
   await nextTick()
   grow()
-  // Failures inside a turn show in the chat; this catches the rest, e.g. creating the chat.
-  await send(message).catch((err) => alert(err.message))
+  if (busy.value) {
+    await steer(message).catch(async (err) => {
+      // On error, put the draft back in the box.
+      text.value = draft.text
+      files.value = draft.files
+      await nextTick()
+      grow()
+      alert(err.message)
+    })
+  } else {
+    // Failures inside a turn show in the chat; this catches the rest, e.g. creating the chat.
+    await send(message).catch((err) => alert(err.message))
+  }
   sending.value--
 }
 </script>

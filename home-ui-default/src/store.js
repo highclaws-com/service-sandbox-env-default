@@ -26,7 +26,7 @@ export const state = reactive({
   drafting: false,
   // Session id -> chat entries, for every chat opened in this page.
   entries: {},
-  // Session id -> {runId} while the agent works on that chat.
+  // Session id -> {runId, steers} while the agent works on that chat.
   runs: {}
 })
 
@@ -50,13 +50,20 @@ function textOf(content) {
   return content.filter((p) => p.type === 'text').map((p) => p.text).join('\n')
 }
 
+// Hermes saves a follow-up sent while the agent works between two marker lines:
+// '[OUT-OF-BAND USER MESSAGE ...]\nhi\n[/OUT-OF-BAND USER MESSAGE]' -> 'hi'.
+const stripSteerMarker = (text) => text.split('\n').slice(1, -1).join('\n')
+
 // Saved messages -> chat entries. Tool results (role 'tool') are left out;
 // the tool card from the assistant's tool_calls stands for them.
 function historyEntries(messages) {
   const entries = []
   for (const m of messages) {
     if (m.display_kind === 'hidden') continue
-    const text = textOf(m.content)
+    let text = textOf(m.content)
+    if (m.display_kind === 'steer') {
+      text = stripSteerMarker(text)
+    }
     if (m.role === 'user' && text) {
       entries.push({ kind: 'text', who: 'user', text, ts: m.timestamp })
     }
@@ -137,6 +144,23 @@ export async function stop() {
   if (runId) await api.stopRun(state.profile, runId)
 }
 
+export async function steer(text) {
+  const id = state.sessionId
+  const run = state.runs[id]
+  if (!run?.runId) {
+    throw new Error('No running task to steer.')
+  }
+  const request = api.steerRun(state.profile, run.runId, text)
+  run.steers.push(request)
+  await request
+  state.entries[id].push({
+    kind: 'text',
+    who: 'user',
+    text,
+    ts: now()
+  })
+}
+
 export async function answerApproval(entry, choice) {
   await api.answerApproval(state.profile, entry.runId, choice, entry.requestId)
   entry.answer = choice
@@ -147,7 +171,7 @@ export async function answerApproval(entry, choice) {
 // 2. 'assistant.delta': the agent's message grows in place while it streams.
 // 3. 'tool.*': a tool card per call, from running to done or failed.
 // 4. 'run.completed': 👀 becomes ✅; a failure or stop becomes ❌.
-export async function send(text, signal) {
+export async function send(text, signal, systemMessage) {
   const profile = state.profile
   let id = state.sessionId
   if (!id) {
@@ -156,14 +180,31 @@ export async function send(text, signal) {
     state.entries[id] = []
     state.sessionId = id
   }
+  state.entries[id].push({
+    kind: 'text',
+    who: 'user',
+    text,
+    ts: now(),
+    reaction: null
+  })
+  const answer = await runTurn(profile, id, text, systemMessage)
+  // Reload the list of chats in the sidebar.
+  // If this fails, don't show an error. The user already has the answer.
+  if (state.profile === profile) {
+    loadSessions().catch(console.error)
+  }
+  return answer
+}
+
+async function runTurn(profile, id, text, systemMessage) {
   const list = state.entries[id]
-  list.push({ kind: 'text', who: 'user', text, ts: now(), reaction: null })
-  const mine = list.at(-1)
-  state.runs[id] = { runId: null }
+  const mine = list.findLast((e) => e.who === 'user')
+  state.runs[id] = { runId: null, steers: [] }
   // The agent message currently receiving deltas; a tool call ends it.
   let reply = null
   let answer
   let completed = false
+  let pendingSteer
   const endReply = () => {
     if (reply) reply.streaming = false
     reply = null
@@ -208,9 +249,19 @@ export async function send(text, signal) {
     },
     // The final reply text; it replaces the streamed text of the same message.
     'assistant.completed': (data) => {
+      pendingSteer = data.pending_steer
       answer = data.content || reply?.text
       if (reply) {
-        reply.text = answer
+        // reply.text is every `data.delta` joined together. `answer` is normally
+        // better, because Hermes has replaced picture paths with the pictures:
+        //   'MEDIA:/home/agent/chart.png' -> '![image](data:image/png;base64,…)'
+        // But after a follow-up question, `answer` is missing the first answer:
+        //   reply.text: 'Sky is… Grass is…'
+        //   answer:     'Grass is…'
+        // A missing answer is worse than a missing picture, so keep reply.text.
+        if (state.runs[id].steers.length == 0) {
+          reply.text = answer
+        }
         endReply()
       } else if (data.content) {
         say(data.content)
@@ -236,15 +287,24 @@ export async function send(text, signal) {
   }
 
   try {
-    await api.streamChat(profile, id, text, (event, data) => handlers[event]?.(data))
+    await api.streamChat(
+      profile, id, text,
+      (event, data) => handlers[event]?.(data),
+      systemMessage
+    )
   } catch (err) {
     mine.reaction = '❌'
     list.push({ kind: 'error', text: err.message, ts: now() })
   } finally {
     endReply()
+    await Promise.allSettled(state.runs[id].steers)
     delete state.runs[id]
   }
-  // Refresh the sidebar. The reply is fine even if this fails.
-  if (state.profile === profile) await loadSessions().catch(console.error)
-  if (completed) return answer
+  // Hermes finished without reading this follow-up. Send it as a new task.
+  if (pendingSteer) {
+    return runTurn(profile, id, pendingSteer, systemMessage)
+  }
+  if (completed) {
+    return answer
+  }
 }
