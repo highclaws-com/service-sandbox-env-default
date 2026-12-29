@@ -56,6 +56,7 @@
       <span class="dots"><i></i><i></i><i></i></span>
       {{ t('typing', { name: agent?.name }) }}
     </p>
+    <slot />
   </section>
 </template>
 

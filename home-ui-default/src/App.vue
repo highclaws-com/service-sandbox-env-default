@@ -38,8 +38,7 @@
       </header>
 
       <p v-if="loadError" class="banner">{{ loadError }}</p>
-      <ChatLog />
-      <Composer />
+      <ChatLog><Composer /></ChatLog>
     </main>
 
     <BrowserDrawer v-if="drawer === 'browser'" @close="drawer = null" />
