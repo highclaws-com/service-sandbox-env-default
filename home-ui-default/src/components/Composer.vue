@@ -57,6 +57,9 @@
     <button v-else-if="hasCodex" type="button" class="chip attach"
       :title="t('voice_start')" :aria-label="t('voice_start')"
       :disabled="busy || !currentAgent()?.model" @click="state.voice = true">🎙️</button>
+    <button v-else type="button" class="chip attach"
+      :title="t('voice_start')" :aria-label="t('voice_start')"
+      @click="$event.view.alert(t('voice_unassigned'))">🔇</button>
     <button v-if="busy && !canSend" type="button" class="send stop" @click="stop">■ {{ t('stop') }}</button>
     <button v-else class="send" :disabled="!canSend">{{ t('send') }} ➤</button>
   </form>
