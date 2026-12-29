@@ -10,6 +10,7 @@
   --line: #2b2118;
   --accent: #ff5c39;
   --accent-ink: #fff;
+  --send: #23845a;
   --note: #ffe66d;
   --note-pin: #ffb4a2;
   --me: #c8f0d8;
@@ -27,6 +28,7 @@
   --line: #f2ecff;
   --accent: #7cf5c4;
   --accent-ink: #15121f;
+  --send: var(--accent);
   --note: #3b2f63;
   --note-pin: #6b2f55;
   --me: #24485a;
@@ -44,6 +46,7 @@
   --line: #3d1238;
   --accent: #7b5cff;
   --accent-ink: #fff;
+  --send: var(--accent);
   --note: #c9f2ff;
   --note-pin: #fff07a;
   --me: #ffd1e8;
@@ -400,6 +403,28 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0
   background: var(--note);
 }
 
+.composer.on-call {
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.composer.on-call > :not(.hang-up, .stop) { display: none; }
+
+.voice-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+}
+.voice-bars i {
+  width: 4px;
+  min-height: 4px;
+  background: currentColor;
+  border-radius: 999px;
+}
+
 .who { position: relative; }
 .who-button {
   display: grid;
@@ -500,9 +525,20 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0
   border-radius: 12px;
   box-shadow: 3px 3px 0 var(--line);
 }
+.composer .send { background: var(--send); }
 .send:active { transform: translate(2px, 2px); box-shadow: none; }
 .send:disabled { opacity: 0.45; cursor: default; }
 .send.stop { background: #e5484d; color: #fff; }
+.send.dialing { background: #ffd43b; color: #2b2118; }
+.send.hang-up {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 28px;
+  font-size: 19px;
+  line-height: 1.2;
+}
 
 /* ---------- Right drawers ---------- */
 /* Every drawer shares one width. --drawer-w is set by dragging the left edge
@@ -749,5 +785,5 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0
      the agent picker sits bottom-left, 📎 and Send bottom-right. */
   .composer { flex-wrap: wrap; margin: 8px 12px 12px; }
   .field { flex-basis: 100%; order: -1; }
-  .attach { margin-left: auto; }
+  .who { margin-right: auto; }
 }

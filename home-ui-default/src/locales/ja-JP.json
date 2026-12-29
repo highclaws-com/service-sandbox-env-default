@@ -17,7 +17,7 @@
   "stop": "停止",
   "voice_start": "ChatGPT の音声通話を開始",
   "voice_cancel": "キャンセル",
-  "voice_end": "通話終了",
+  "voice_end": "音声を終了",
   "voice_microphone": "マイクの接続を確認し、マイクへのアクセスを許可してください。",
   "voice_unassigned": "このサンドボックスに ChatGPT のサブスクリプションが割り当てられていません。",
   "voice_denied": "ChatGPT がこのアカウントでの音声通話を許可しませんでした。",

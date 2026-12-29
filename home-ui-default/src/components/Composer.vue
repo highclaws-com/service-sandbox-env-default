@@ -1,7 +1,7 @@
 <template>
   <form
     class="composer"
-    :class="{ 'drag-over': dragDepth > 0 }"
+    :class="{ 'drag-over': dragDepth > 0, 'on-call': state.voice }"
     @submit.prevent="submit"
     @dragenter="dragEnter"
     @dragover="dragOver"
@@ -115,7 +115,7 @@ function drop(event) {
   dragDepth.value = 0
   if (event.dataTransfer.types.includes('Files')) {
     event.preventDefault()
-    if (event.dataTransfer.files.length) {
+    if (event.dataTransfer.files.length && !state.voice) {
       addFiles(event.dataTransfer.files)
       input.value.focus()
     }

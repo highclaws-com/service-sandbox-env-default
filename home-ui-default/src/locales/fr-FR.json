@@ -17,7 +17,7 @@
   "stop": "Arrêter",
   "voice_start": "Démarrer une conversation vocale avec ChatGPT",
   "voice_cancel": "Annuler",
-  "voice_end": "Raccrocher",
+  "voice_end": "Terminer la voix",
   "voice_microphone": "Vérifiez que votre micro est branché et autorisez l’accès au micro.",
   "voice_unassigned": "Aucun abonnement ChatGPT n’est associé à ce bac à sable.",
   "voice_denied": "ChatGPT a refusé l’accès au mode vocal pour ce compte.",

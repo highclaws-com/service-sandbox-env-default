@@ -17,7 +17,7 @@
   "stop": "Stopp",
   "voice_start": "Sprachchat mit ChatGPT starten",
   "voice_cancel": "Abbrechen",
-  "voice_end": "Auflegen",
+  "voice_end": "Sprachchat beenden",
   "voice_microphone": "Prüfe, ob dein Mikrofon angeschlossen ist, und erlaube den Mikrofonzugriff.",
   "voice_unassigned": "Dieser Sandbox ist kein ChatGPT-Abo zugewiesen.",
   "voice_denied": "ChatGPT hat den Sprachzugriff für dieses Konto abgelehnt.",

@@ -17,7 +17,7 @@
   "stop": "停止",
   "voice_start": "开始 ChatGPT 语音通话",
   "voice_cancel": "取消",
-  "voice_end": "挂断",
+  "voice_end": "结束语音",
   "voice_microphone": "请检查麦克风是否已连接，并允许访问麦克风。",
   "voice_unassigned": "此沙箱尚未关联 ChatGPT 订阅。",
   "voice_denied": "ChatGPT 拒绝了此账号的语音访问请求。",

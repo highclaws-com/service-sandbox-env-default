@@ -17,7 +17,7 @@
   "stop": "Parar",
   "voice_start": "Iniciar conversa por voz com o ChatGPT",
   "voice_cancel": "Cancelar",
-  "voice_end": "Desligar",
+  "voice_end": "Encerrar voz",
   "voice_microphone": "Verifique se o microfone está conectado e permita o acesso ao microfone.",
   "voice_unassigned": "Nenhuma assinatura do ChatGPT está vinculada a este sandbox.",
   "voice_denied": "O ChatGPT negou o acesso ao modo de voz para esta conta.",

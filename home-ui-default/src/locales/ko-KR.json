@@ -17,7 +17,7 @@
   "stop": "중지",
   "voice_start": "ChatGPT 음성 통화 시작",
   "voice_cancel": "취소",
-  "voice_end": "통화 종료",
+  "voice_end": "음성 종료",
   "voice_microphone": "마이크가 연결되어 있는지 확인하고 마이크 접근을 허용해 주세요.",
   "voice_unassigned": "이 샌드박스에 연결된 ChatGPT 구독이 없습니다.",
   "voice_denied": "ChatGPT에서 이 계정의 음성 통화를 허용하지 않았습니다.",

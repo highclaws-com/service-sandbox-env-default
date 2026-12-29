@@ -17,7 +17,7 @@
   "stop": "Stop",
   "voice_start": "Start ChatGPT voice",
   "voice_cancel": "Cancel",
-  "voice_end": "Hang up",
+  "voice_end": "End voice",
   "voice_microphone": "Check that your microphone is connected and allow microphone access.",
   "voice_unassigned": "No ChatGPT subscription is assigned to this sandbox.",
   "voice_denied": "ChatGPT declined voice access for this account.",

@@ -1,6 +1,10 @@
 <template>
-  <button type="button" class="chip attach on" :title="label" @click="hangUp">
-    {{ connected ? '📞' : '…' }} {{ label }}
+  <button type="button" class="send hang-up" :class="connected ? 'stop' : 'dialing'"
+    :title="label" @click="hangUp">
+    {{ connected ? '👋' : '⏳' }} {{ label }}
+    <span v-if="connected" class="voice-bars" aria-hidden="true">
+      <i v-for="(level, i) in voiceBarsLevels" :key="i" :style="{ height: `${level * 100}%` }"></i>
+    </span>
   </button>
   <audio ref="audio" autoplay></audio>
 </template>
@@ -18,6 +22,13 @@ const label = computed(() => t(connected.value ? 'voice_end' : 'voice_cancel'))
 const controller = new AbortController()
 const peer = new RTCPeerConnection()
 const events = peer.createDataChannel('oai-events')
+const voiceBarsAudioContext = new AudioContext()
+const voiceBarsAnalyser = new AnalyserNode(voiceBarsAudioContext, {
+  fftSize: 128, minDecibels: -80, maxDecibels: -30
+})
+const voiceBarsBins = new Uint8Array(voiceBarsAnalyser.frequencyBinCount)
+const VOICE_BARS_BIN_INDEXES = [3, 2, 1, 2, 3]
+const voiceBarsLevels = ref(VOICE_BARS_BIN_INDEXES.map(() => 0))
 const systemMessage =
   'This message was spoken in a live voice call and may contain mis-hearings. ' +
   'A voice model reads your reply aloud, so answer in short plain text without ' +
@@ -29,6 +40,13 @@ let delegationId
 
 function hangUp() {
   if (!controller.signal.aborted) state.voice = false
+}
+
+function drawVoiceBars() {
+  if (controller.signal.aborted) return
+  voiceBarsAnalyser.getByteFrequencyData(voiceBarsBins)
+  voiceBarsLevels.value = VOICE_BARS_BIN_INDEXES.map((index) => voiceBarsBins[index] / 255)
+  requestAnimationFrame(drawVoiceBars)
 }
 
 function speak(id, answer) {
@@ -78,19 +96,23 @@ function fail(error) {
 }
 
 events.onmessage = ({ data }) => handleEvent(JSON.parse(data)).catch(fail)
-events.onopen = () => { connected.value = true }
+events.onopen = () => {
+  connected.value = true
+  drawVoiceBars()
+}
 events.onclose = hangUp
 peer.onconnectionstatechange = () => {
   if (['failed', 'disconnected'].includes(peer.connectionState)) hangUp()
 }
 peer.ontrack = ({ track }) => { audio.value.srcObject = new MediaStream([track]) }
 
-async function start() {
+async function startCall() {
   const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
   const [track] = mic.getAudioTracks()
   if (controller.signal.aborted) return track.stop()
   track.onended = hangUp
   peer.addTrack(track, mic)
+  voiceBarsAudioContext.createMediaStreamSource(mic).connect(voiceBarsAnalyser)
   await peer.setLocalDescription()
   if (peer.iceGatheringState !== 'complete') await new Promise((resolve) => {
     peer.onicecandidate = ({ candidate }) => { if (!candidate) resolve() }
@@ -100,11 +122,12 @@ async function start() {
   await peer.setRemoteDescription({ type: 'answer', sdp })
 }
 
-onMounted(() => start().catch(fail))
+onMounted(() => startCall().catch(fail))
 onUnmounted(() => {
   controller.abort()
   peer.getSenders().forEach((sender) => sender.track?.stop())
   if (events.readyState === 'open') events.send(JSON.stringify({ type: 'session.close' }))
   peer.close()
+  voiceBarsAudioContext.close()
 })
 </script>
