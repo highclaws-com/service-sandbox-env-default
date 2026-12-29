@@ -19,6 +19,12 @@
           <button class="chip reload" :title="t('refresh')" @click="reload">
             ↻ <span class="reload-label">{{ t('refresh') }}</span>
           </button>
+          <button class="chip" :class="{ on: drawer === 'browser' }" @click="toggle('browser')">
+            🖥️ {{ t('browser') }}
+          </button>
+          <button class="chip" :class="{ on: drawer === 'files' }" @click="toggle('files')">
+            🗂️ {{ t('files') }}
+          </button>
           <label class="chip select-chip" :title="t('theme')">
             🎨
             <select v-model="theme">
@@ -28,12 +34,6 @@
             </select>
           </label>
           <LanguagePicker />
-          <button class="chip" :class="{ on: drawer === 'files' }" @click="toggle('files')">
-            🗂️ {{ t('files') }}
-          </button>
-          <button class="chip" :class="{ on: drawer === 'browser' }" @click="toggle('browser')">
-            🖥️ {{ t('browser') }}
-          </button>
         </div>
       </header>
 
