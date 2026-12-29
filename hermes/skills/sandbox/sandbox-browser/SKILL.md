@@ -57,8 +57,8 @@ session, for example `AGENT_BROWSER_IDLE_TIMEOUT_MS=1800000` for 30 minutes.
 If a later command finds that its session is gone, reconnect or recreate the
 same named session; this cleanup is expected and is not a browser failure.
 
-Do not close, navigate, or type into a tab you did not open; it may belong to
-another agent or to the user.
+Do not close, navigate, or type into a tab you did not open, unless the user
+explicitly asks you to; it may belong to another agent or to the user.
 
 To preview a website you hosted on internal port `8080` inside the side-car
 browser, an example command would be:

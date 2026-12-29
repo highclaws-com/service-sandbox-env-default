@@ -74,7 +74,8 @@ Before acting on these sandbox capabilities, load the matching skills with
   the restart stops every agent and running service, ask whether to go ahead,
   and end your turn. Run the command only after the user answers yes.
 - **Shared browser:** do not close, navigate, or type into a tab you did not
-  open; it may belong to another agent or to the user.
+  open, unless the user explicitly asks you to; it may belong to another agent
+  or to the user.
 - **Restores:** before any restore, always warn the user that it overwrites the
   current data, and restore only after they confirm. Never use `hermes backup`,
   `hermes import`, or `hermes profile export|import`.
