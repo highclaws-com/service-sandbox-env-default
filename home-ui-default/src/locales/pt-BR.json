@@ -49,6 +49,8 @@
   "paste": "Colar no navegador",
   "paste_failed": "Não foi possível ler a área de transferência. Permita o acesso e tente novamente.",
   "show_keyboard": "Mostrar teclado",
+  "fullscreen": "Tela cheia",
+  "exit_fullscreen": "Sair da tela cheia",
   "files": "Arquivos",
   "files_empty": "Esta pasta está vazia.",
   "up": "Subir",

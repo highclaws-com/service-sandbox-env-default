@@ -659,6 +659,16 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0
   border-radius: 10px;
   box-shadow: var(--shadow);
 }
+.screen.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+.exit-fullscreen { position: fixed; top: 12px; right: 12px; z-index: 9; }
 .screen-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .keyboard { position: relative; display: none; }
 .keyboard textarea {

@@ -49,6 +49,8 @@
   "paste": "In Browser einfügen",
   "paste_failed": "Die Zwischenablage konnte nicht gelesen werden. Erlaube den Zugriff und versuche es erneut.",
   "show_keyboard": "Tastatur anzeigen",
+  "fullscreen": "Vollbild",
+  "exit_fullscreen": "Vollbild beenden",
   "files": "Dateien",
   "files_empty": "Dieser Ordner ist leer.",
   "up": "Hoch",

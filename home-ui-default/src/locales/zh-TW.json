@@ -49,6 +49,8 @@
   "paste": "貼到瀏覽器",
   "paste_failed": "無法讀取剪貼簿。請允許存取剪貼簿，然後再試一次。",
   "show_keyboard": "顯示鍵盤",
+  "fullscreen": "全螢幕",
+  "exit_fullscreen": "離開全螢幕",
   "files": "檔案",
   "files_empty": "這個資料夾是空的。",
   "up": "上一層",

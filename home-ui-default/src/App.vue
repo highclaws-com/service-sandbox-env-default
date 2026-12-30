@@ -41,7 +41,8 @@
       <ChatLog><Composer /></ChatLog>
     </main>
 
-    <BrowserDrawer v-if="state.drawer === 'browser'" @close="state.drawer = null" />
+    <BrowserDrawer v-if="['browser', 'fullscreen'].includes(state.drawer)"
+      @close="state.drawer = null" />
     <FileDrawer v-if="state.drawer === 'files'" @close="state.drawer = null" />
     <WelcomeDialog />
   </div>

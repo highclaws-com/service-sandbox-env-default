@@ -14,9 +14,13 @@
     <!-- Shared browser stream URI; keep unchanged. Shows the active tab.
          cast=1 hides Neko's header, side panel, and controls but keeps mouse
          and keyboard input; mute_chat=1 disables chat sounds. -->
-    <iframe class="screen" src="/web-browser-webrtc/?cast=1&mute_chat=1"></iframe>
+    <iframe class="screen" :class="{ fullscreen: state.drawer === 'fullscreen' }"
+      src="/web-browser-webrtc/?cast=1&mute_chat=1"></iframe>
+    <button v-if="state.drawer === 'fullscreen'" class="chip exit-fullscreen"
+      :title="t('exit_fullscreen')" @click="state.drawer = 'browser'">✕</button>
     <div class="screen-tools">
       <button class="chip" @click="paste">📋 {{ t('paste') }}</button>
+      <button class="chip" @click="state.drawer = 'fullscreen'">📺 {{ t('fullscreen') }}</button>
       <label class="chip keyboard">
         ⌨️ {{ t('show_keyboard') }}
         <textarea
@@ -40,6 +44,7 @@ import { useTranslation } from 'i18next-vue'
 import {
   listTabs, switchTab, closeTab, newTab, typeText, pressKey, resolveCachedFavicon
 } from '../api'
+import { state } from '../store'
 import SideDrawer from './SideDrawer.vue'
 
 defineEmits(['close'])

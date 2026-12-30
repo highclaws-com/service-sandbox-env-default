@@ -49,6 +49,8 @@
   "paste": "ブラウザに貼り付け",
   "paste_failed": "クリップボードを読み取れませんでした。アクセスを許可して、もう一度お試しください。",
   "show_keyboard": "キーボードを表示",
+  "fullscreen": "全画面",
+  "exit_fullscreen": "全画面を終了",
   "files": "ファイル",
   "files_empty": "このフォルダは空です。",
   "up": "上へ",

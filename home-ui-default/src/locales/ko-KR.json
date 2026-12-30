@@ -49,6 +49,8 @@
   "paste": "브라우저에 붙여넣기",
   "paste_failed": "클립보드를 읽을 수 없습니다. 접근을 허용한 뒤 다시 시도해 주세요.",
   "show_keyboard": "키보드 표시",
+  "fullscreen": "전체 화면",
+  "exit_fullscreen": "전체 화면 종료",
   "files": "파일",
   "files_empty": "이 폴더는 비어 있어요.",
   "up": "위로",

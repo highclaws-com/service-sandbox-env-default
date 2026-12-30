@@ -49,6 +49,8 @@
   "paste": "Paste into browser",
   "paste_failed": "Couldn’t read your clipboard. Allow clipboard access and try again.",
   "show_keyboard": "Show keyboard",
+  "fullscreen": "Fullscreen",
+  "exit_fullscreen": "Exit fullscreen",
   "files": "Files",
   "files_empty": "This folder is empty.",
   "up": "Up",

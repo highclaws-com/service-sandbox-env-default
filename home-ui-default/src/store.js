@@ -27,7 +27,8 @@ export const state = reactive({
   sessions: [],
   // Open chat; null is a new chat that is created on its first message.
   sessionId: null,
-  // Side drawer shown on the right: 'browser', 'files' or null.
+  // Side drawer shown on the right: 'browser', 'files' or null; 'fullscreen' is
+  // the browser drawer with its stream filling the page.
   drawer: null,
   voice: false,
   drafting: false,

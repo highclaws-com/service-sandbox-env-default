@@ -49,6 +49,8 @@
   "paste": "粘贴到浏览器",
   "paste_failed": "无法读取剪贴板。请允许访问剪贴板，然后重试。",
   "show_keyboard": "显示键盘",
+  "fullscreen": "全屏",
+  "exit_fullscreen": "退出全屏",
   "files": "文件",
   "files_empty": "这个文件夹是空的。",
   "up": "上一级",

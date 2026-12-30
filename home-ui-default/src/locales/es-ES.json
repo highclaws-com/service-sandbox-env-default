@@ -49,6 +49,8 @@
   "paste": "Pegar en el navegador",
   "paste_failed": "No se pudo leer el portapapeles. Permite el acceso e inténtalo de nuevo.",
   "show_keyboard": "Mostrar teclado",
+  "fullscreen": "Pantalla completa",
+  "exit_fullscreen": "Salir de pantalla completa",
   "files": "Archivos",
   "files_empty": "Esta carpeta está vacía.",
   "up": "Subir",

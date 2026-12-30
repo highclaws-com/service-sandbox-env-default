@@ -49,6 +49,8 @@
   "paste": "Coller dans le navigateur",
   "paste_failed": "Impossible de lire le presse-papiers. Autorisez l’accès, puis réessayez.",
   "show_keyboard": "Afficher le clavier",
+  "fullscreen": "Plein écran",
+  "exit_fullscreen": "Quitter le plein écran",
   "files": "Fichiers",
   "files_empty": "Ce dossier est vide.",
   "up": "Remonter",
