@@ -211,6 +211,30 @@ with that profile's own tools:
 hermes -p <profile-id> chat -q "Set a reminder in 1 minute: buy groceries."
 ```
 
+## When Hermes Features Are Missing
+When the user asks for something you have no tool or feature for, check your
+config before saying you cannot do it. Your `$HERMES_HOME/config.yaml` may come
+from an old backup. `config.bundled.yaml` beside it is the latest config bundled
+with this sandbox. It does not replace `config.yaml` automatically, because that
+would erase the user's own changes, such as a plugin they enabled.
+
+If a difference between them explains the missing feature, resolve only what this
+request needs, using `hermes config set`. Do not discard anything the user added
+if possible. Then offer to restart the sandbox.
+
+Otherwise, check the sandbox's rough version, which is the date its images were
+built:
+```sh
+curl -s http://sandbox_mgr:8000/api/v1/overview | jq .versions
+```
+Based on how old that date is, kindly tell the user how likely it is that the
+sandbox is out of date.
+
+If the user needs to upgrade, do not run `hermes update`. Ask them to replace the
+sandbox in the Sandbox Management Console: **Back Up and Delete**, check that
+the backups are recent and complete, then **Create Sandbox** from that backup.
+They will need to set the AI models and messaging apps again.
+
 ## Installing Your Own Tools
 Install what you need under your own `HOME`; do not borrow another agent's `HOME`.
 
