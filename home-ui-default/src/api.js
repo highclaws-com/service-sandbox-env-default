@@ -114,11 +114,6 @@ export const answerApproval = (profile, runId, choice, requestId) =>
 //     Whether the video service responds; it does not test playback.
 //   POST /back[/<id>], /forward[/<id>], /reload[/<id>]  -> {status}
 //     Move through the tab's history, or refresh its current page.
-//   POST /type[/<id>]    {text} -> {status}
-//     Inserts text into the tab's focused input.
-//   POST /key[/<id>]     {key} -> {status}
-//     Presses and releases a key, e.g. {key: 'Enter'} submits a focused form.
-//     Keys: Enter, Tab, Backspace, Escape, ArrowLeft/Up/Right/Down.
 // <id> comes from listTabs or newTab. Without it, DevTools picks the tab, so
 // pass the id of the tab whose visible is true to act on the one on screen.
 // Errors: HTTP 500 {error}; unsupported key: HTTP 400 {error}.
@@ -145,6 +140,15 @@ export const closeTab = (id) =>
 // -> {status, id}
 export const newTab = (url, colorScheme, language) =>
   json('/web-browser/api/new-tab', withJson('POST', { url, colorScheme, language }))
+
+// Inserts text into the tab's focused input -> {status}
+export const typeText = (id, text) =>
+  json(`/web-browser/api/type/${id}`, withJson('POST', { text }))
+
+// Presses and releases a key, e.g. 'Enter' submits a focused form -> {status}
+// Keys: Enter, Tab, Backspace, Escape, ArrowLeft/Up/Right/Down.
+export const pressKey = (id, key) =>
+  json(`/web-browser/api/key/${id}`, withJson('POST', { key }))
 
 // File API paths omit the /worktrees prefix: '/' lists /worktrees. The agent
 // sees '/notes/a.md' as /worktrees/notes/a.md. Failures use non-2xx HTTP status

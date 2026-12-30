@@ -15,14 +15,31 @@
          cast=1 hides Neko's header, side panel, and controls but keeps mouse
          and keyboard input; mute_chat=1 disables chat sounds. -->
     <iframe class="screen" src="/web-browser-webrtc/?cast=1&mute_chat=1"></iframe>
+    <div class="screen-tools">
+      <button class="chip" @click="paste">📋 {{ t('paste') }}</button>
+      <label class="chip keyboard">
+        ⌨️ {{ t('show_keyboard') }}
+        <textarea
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          @focus="$event.target.value = BACKSPACE_BAIT"
+          @input="onType"
+          @compositionend="onType"
+        ></textarea>
+      </label>
+    </div>
   </SideDrawer>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import i18next from 'i18next'
 import { useTranslation } from 'i18next-vue'
-import { listTabs, switchTab, closeTab, newTab, resolveCachedFavicon } from '../api'
+import {
+  listTabs, switchTab, closeTab, newTab, typeText, pressKey, resolveCachedFavicon
+} from '../api'
 import SideDrawer from './SideDrawer.vue'
 
 defineEmits(['close'])
@@ -30,6 +47,7 @@ const { t } = useTranslation()
 
 // Page tabs of the shared browser: [{id, title, url, faviconUrl, visible}].
 const tabs = ref([])
+const activeId = computed(() => tabs.value.find((tab) => tab.visible)?.id)
 
 // Tab strip scrolls sideways with no visible scrollbar.
 const strip = ref(null)
@@ -50,7 +68,7 @@ async function loadTabs() {
 // Only when the active tab has switched, scroll the strip to it. Doing this on
 // every refresh would pull the strip back while the user is scrolling it.
 watch(
-  () => tabs.value.find((tab) => tab.visible)?.id,
+  activeId,
   () => {
     strip.value?.querySelector('.tab.on')?.scrollIntoView({
       block: 'nearest',
@@ -92,6 +110,41 @@ async function open() {
     await loadTabs()
   } finally {
     opening.value = false
+  }
+}
+
+let inputQueue = Promise.resolve()
+
+function queueInput(request, value) {
+  const id = activeId.value
+  const run = () => request(id, value)
+  inputQueue = inputQueue.then(run, run)
+  return inputQueue
+}
+
+async function paste() {
+  const text = await navigator.clipboard.readText()
+    .catch(() => alert(t('paste_failed')))
+  if (text) await queueInput(typeText, text)
+}
+
+// Zero-width space kept in the hidden textarea so Backspace has something to
+// delete ('\u200B' -> ''); an empty box fires no `input` event.
+const BACKSPACE_BAIT = '\u200B'
+
+async function onType({ target, isComposing }) {
+  // Wait for IME ('ni' -> '你好') so partial input isn't sent or wiped.
+  if (!isComposing) {
+    const { value } = target
+    const text = value.replace(BACKSPACE_BAIT, '')
+    target.value = BACKSPACE_BAIT
+    if (text === '\n') {
+      await queueInput(pressKey, 'Enter')
+    } else if (text) {
+      await queueInput(typeText, text)
+    } else if (!value) {
+      await queueInput(pressKey, 'Backspace')
+    }
   }
 }
 
