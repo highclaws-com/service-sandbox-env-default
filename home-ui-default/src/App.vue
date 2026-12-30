@@ -19,10 +19,10 @@
           <button class="chip reload" :title="t('refresh')" @click="reload">
             ↻ <span class="reload-label">{{ t('refresh') }}</span>
           </button>
-          <button class="chip" :class="{ on: drawer === 'browser' }" @click="toggle('browser')">
+          <button class="chip" :class="{ on: state.drawer === 'browser' }" @click="toggle('browser')">
             🖥️ {{ t('browser') }}
           </button>
-          <button class="chip" :class="{ on: drawer === 'files' }" @click="toggle('files')">
+          <button class="chip" :class="{ on: state.drawer === 'files' }" @click="toggle('files')">
             🗂️ {{ t('files') }}
           </button>
           <label class="chip select-chip" :title="t('theme')">
@@ -41,8 +41,8 @@
       <ChatLog><Composer /></ChatLog>
     </main>
 
-    <BrowserDrawer v-if="drawer === 'browser'" @close="drawer = null" />
-    <FileDrawer v-if="drawer === 'files'" @close="drawer = null" />
+    <BrowserDrawer v-if="state.drawer === 'browser'" @close="state.drawer = null" />
+    <FileDrawer v-if="state.drawer === 'files'" @close="state.drawer = null" />
     <WelcomeDialog />
   </div>
 </template>
@@ -51,7 +51,7 @@
 // Do not remove comments: they are the documentation, see ../README.md.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { currentAgent, loadAgents, loadSessions, recoverSession } from './store'
+import { state, currentAgent, loadAgents, loadSessions, recoverSession } from './store'
 import { agentLook } from './avatar'
 import SessionList from './components/SessionList.vue'
 import ChatLog from './components/ChatLog.vue'
@@ -70,8 +70,6 @@ const THEME_KEY = 'home.theme'
 const COLLAPSED_KEY = 'home.collapsed'
 
 const agent = computed(() => currentAgent() && agentLook(currentAgent(), t))
-// Side drawer shown on the right: 'browser', 'files' or null.
-const drawer = ref(null)
 // Session list visibility on narrow screens.
 const menuOpen = ref(false)
 const collapsed = ref(localStorage.getItem(COLLAPSED_KEY) === 'true')
@@ -92,7 +90,7 @@ watch(collapsed, (value) => localStorage.setItem(COLLAPSED_KEY, value))
 
 const reload = () => window.location.reload()
 
-const toggle = (name) => { drawer.value = drawer.value === name ? null : name }
+const toggle = (name) => { state.drawer = state.drawer === name ? null : name }
 
 onMounted(async () => {
   try {

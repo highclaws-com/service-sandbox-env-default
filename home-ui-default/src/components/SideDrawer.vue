@@ -20,7 +20,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 
 // title: heading with its emoji, e.g. '🗂️ Files'.
@@ -69,4 +69,9 @@ function reset() {
   width.value = null
   localStorage.removeItem(WIDTH_KEY)
 }
+
+// While you drag the edge, we stop the page from selecting text and the live
+// browser from taking over the drag. If the agent closes the drawer before
+// you let go, stop() never runs to undo this.
+onUnmounted(() => document.body.classList.remove('resizing'))
 </script>

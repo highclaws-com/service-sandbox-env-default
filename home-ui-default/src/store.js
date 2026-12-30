@@ -7,6 +7,8 @@ import * as api from './api'
 const PROFILE_KEY = 'home.profile'
 const SESSION_KEY = 'home.session'
 
+const HOME_SYSTEM_MESSAGE = 'This chat is on the Sandbox Home Page.'
+
 // The whole page state. Chat entries are what the log renders, one of:
 //   {kind: 'text', who: 'user'|'agent', text, ts, reaction, streaming}
 //   {kind: 'tool', name, preview, status: 'running'|'done'|'failed', ts}
@@ -22,6 +24,8 @@ export const state = reactive({
   sessions: [],
   // Open chat; null is a new chat that is created on its first message.
   sessionId: null,
+  // Side drawer shown on the right: 'browser', 'files' or null.
+  drawer: null,
   voice: false,
   drafting: false,
   // Session id -> chat entries, for every chat opened in this page.
@@ -171,7 +175,7 @@ export async function answerApproval(entry, choice) {
 // 2. 'assistant.delta': the agent's message grows in place while it streams.
 // 3. 'tool.*': a tool card per call, from running to done or failed.
 // 4. 'run.completed': 👀 becomes ✅; a failure or stop becomes ❌.
-export async function send(text, signal, systemMessage) {
+export async function send(text, signal, extraInstructions) {
   const profile = state.profile
   let id = state.sessionId
   if (!id) {
@@ -187,6 +191,7 @@ export async function send(text, signal, systemMessage) {
     ts: now(),
     reaction: null
   })
+  const systemMessage = [HOME_SYSTEM_MESSAGE, extraInstructions].filter(Boolean).join('\n\n')
   const answer = await runTurn(profile, id, text, systemMessage)
   // Reload the list of chats in the sidebar.
   // If this fails, don't show an error. The user already has the answer.
@@ -232,6 +237,17 @@ async function runTurn(profile, id, text, systemMessage) {
     },
     'tool.started': (data) => {
       endReply()
+      // `home_page` tool (Hermes plugin `home_page`): the agent opens or closes
+      // the browser drawer. Only the chat on screen can do this.
+      if (id === state.sessionId && data.tool_name === 'home_page') {
+        if (data.args.drawer === 'browser') {
+          // home_page({drawer: 'browser'}): open the browser drawer.
+          state.drawer = 'browser'
+        } else if (data.args.drawer === 'none' && state.drawer === 'browser') {
+          // home_page({drawer: 'none'}): close it, but not the Files drawer.
+          state.drawer = null
+        }
+      }
       list.push({
         kind: 'tool', name: data.tool_name, preview: data.preview,
         status: 'running', ts: now()

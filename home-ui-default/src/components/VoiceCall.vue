@@ -29,7 +29,7 @@ const voiceBarsAnalyser = new AnalyserNode(voiceBarsAudioContext, {
 const voiceBarsBins = new Uint8Array(voiceBarsAnalyser.frequencyBinCount)
 const VOICE_BARS_BIN_INDEXES = [3, 2, 1, 2, 3]
 const voiceBarsLevels = ref(VOICE_BARS_BIN_INDEXES.map(() => 0))
-const systemMessage =
+const VoiceInstructions =
   'This message was spoken in a live voice call and may contain mis-hearings. ' +
   'A voice model reads your reply aloud, so answer in short plain text without ' +
   'markdown. When asked to read something aloud, reply with its full text ' +
@@ -80,7 +80,7 @@ async function handleEvent({ type, item, error }) {
   } else {
     working = true
     delegationId = item.id
-    const answer = await send(text, controller.signal, systemMessage)
+    const answer = await send(text, controller.signal, VoiceInstructions)
     working = false
     speak(delegationId, answer || t('voice_incomplete'))
   }

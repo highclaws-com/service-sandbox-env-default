@@ -91,6 +91,7 @@ plugins:
   enabled:
     - cron_capture
     - discord_dm_pairing_only
+    - home_page
     - naonao
 discord:
   auto_thread: false

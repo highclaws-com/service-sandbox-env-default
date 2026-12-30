@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import i18next from 'i18next'
 import { useTranslation } from 'i18next-vue'
 import { listTabs, switchTab, closeTab, newTab, resolveCachedFavicon } from '../api'
@@ -45,9 +45,21 @@ function onWheel(e) {
 
 async function loadTabs() {
   tabs.value = (await listTabs()).filter((tab) => tab.type === 'page')
-  await nextTick()
-  strip.value?.querySelector('.tab.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
 }
+
+// Only when the active tab has switched, scroll the strip to it. Doing this on
+// every refresh would pull the strip back while the user is scrolling it.
+watch(
+  () => tabs.value.find((tab) => tab.visible)?.id,
+  () => {
+    strip.value?.querySelector('.tab.on')?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: 'smooth'
+    })
+  },
+  { flush: 'post' }
+)
 
 async function show(id) {
   await switchTab(id)
@@ -84,4 +96,6 @@ async function open() {
 }
 
 onMounted(loadTabs)
+const timer = setInterval(loadTabs, 3000)
+onUnmounted(() => clearInterval(timer))
 </script>
