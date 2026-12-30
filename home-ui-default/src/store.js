@@ -244,10 +244,11 @@ async function runTurn(profile, id, text, systemMessage) {
       // `home_page` tool (Hermes plugin `home_page`): the agent opens or closes
       // the browser drawer. Only the chat on screen can do this.
       if (id === state.sessionId && data.tool_name === 'home_page') {
-        if (data.args.drawer === 'browser') {
+        if (['browser', 'fullscreen'].includes(data.args.drawer)) {
           // home_page({drawer: 'browser'}): open the browser drawer.
-          state.drawer = 'browser'
-        } else if (data.args.drawer === 'none' && state.drawer === 'browser') {
+          // home_page({drawer: 'fullscreen'}): make the browser fill the page.
+          state.drawer = data.args.drawer
+        } else if (data.args.drawer === 'none' && state.drawer !== 'files') {
           // home_page({drawer: 'none'}): close it, but not the Files drawer.
           state.drawer = null
         }

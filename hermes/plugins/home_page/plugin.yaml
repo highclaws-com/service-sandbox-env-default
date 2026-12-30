@@ -1,5 +1,5 @@
 name: home_page
-description: Lets the agent open or close the browser drawer of the Sandbox Home Page
+description: Lets the agent open or close the browser drawer of the Sandbox Home Page, or make the browser fullscreen
 version: 1.0.0
 provides_tools:
   - home_page

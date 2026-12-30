@@ -1,11 +1,12 @@
 import json
 
-DRAWERS = ("browser", "none")
+DRAWERS = ("browser", "fullscreen", "none")
 
 SCHEMA = {
     "name": "home_page",
     "description": (
-        "Open or close the browser drawer on the Sandbox Home Page. "
+        "Open or close the browser drawer on the Sandbox Home Page, "
+        "or make the browser fullscreen. "
         "If the system prompt does not say that this chat is on the "
         "Sandbox Home Page, the tool does nothing."
     ),
@@ -16,8 +17,10 @@ SCHEMA = {
                 "type": "string",
                 "enum": list(DRAWERS),
                 "description": (
-                    "'browser' shows the live shared browser beside the chat; "
-                    "'none' hides it."
+                    "'browser' shows the live shared browser beside the chat. "
+                    "'fullscreen' makes the browser fill the whole page and "
+                    "cover the chat; use 'browser' to exit fullscreen. "
+                    "'none' hides the browser."
                 ),
             },
         },
