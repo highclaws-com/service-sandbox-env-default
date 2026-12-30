@@ -415,7 +415,7 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0
   border-color: transparent;
   box-shadow: none;
 }
-.composer.on-call > :not(.hang-up, .stop) { display: none; }
+.composer.on-call > :not(.hang-up) { display: none; }
 
 .voice-bars {
   display: flex;
