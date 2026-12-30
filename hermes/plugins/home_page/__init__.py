@@ -5,7 +5,7 @@ DRAWERS = ("browser", "none")
 SCHEMA = {
     "name": "home_page",
     "description": (
-        "Sandbox Home Page chats only: open or close the browser drawer. "
+        "Open or close the browser drawer on the Sandbox Home Page. "
         "If the system prompt does not say that this chat is on the "
         "Sandbox Home Page, the tool does nothing."
     ),

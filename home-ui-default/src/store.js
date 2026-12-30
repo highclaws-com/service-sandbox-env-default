@@ -7,7 +7,10 @@ import * as api from './api'
 const PROFILE_KEY = 'home.profile'
 const SESSION_KEY = 'home.session'
 
-const HOME_SYSTEM_MESSAGE = 'This chat is on the Sandbox Home Page.'
+const HOME_SYSTEM_MESSAGE =
+  'This chat is on the Sandbox Home Page. ' +
+  'If the user asks to open or see the browser, open the browser drawer ' +
+  'unless they specify otherwise.'
 
 // The whole page state. Chat entries are what the log renders, one of:
 //   {kind: 'text', who: 'user'|'agent', text, ts, reaction, streaming}
