@@ -61,10 +61,15 @@ export const updateSession = (profile, id, fields) =>
 export const deleteSession = (profile, id) =>
   request(hermes(profile, `/api/sessions/${id}`), { method: 'DELETE' })
 
-// Saved history -> [{id, role, content, tool_calls, tool_call_id, timestamp}].
-export const listMessages = (profile, id) =>
-  json(hermes(profile, `/api/sessions/${id}/messages`))
-    .then((res) => res.data)
+// Saved history -> {data: [{id, role, content, tool_calls, tool_call_id, timestamp}],
+// pagination: {next_cursor}}.
+export const listMessages = (profile, id, cursor) => {
+  const query = new URLSearchParams({
+    limit: 50, order: 'latest', include_compacted: true
+  })
+  if (cursor) query.set('before_cursor', cursor)
+  return json(hermes(profile, `/api/sessions/${id}/messages?${query}`))
+}
 
 // Sends one message and calls onEvent(name, payload) for every SSE event until
 // the turn ends. Closing this request interrupts the agent's turn.

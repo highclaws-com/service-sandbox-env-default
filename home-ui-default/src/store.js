@@ -34,6 +34,7 @@ export const state = reactive({
   drafting: false,
   // Session id -> chat entries, for every chat opened in this page.
   entries: {},
+  cursors: {},
   // Session id -> {runId, steers} while the agent works on that chat.
   runs: {}
 })
@@ -119,10 +120,24 @@ export async function openSession(id) {
   state.voice = false
   // A chat with a running turn keeps its live entries.
   if (id && !state.runs[id]) {
-    const messages = await api.listMessages(state.profile, id)
-    state.entries[id] = historyEntries(messages)
+    const { data, pagination } = await api.listMessages(state.profile, id)
+    state.entries[id] = historyEntries(data)
+    state.cursors[id] = pagination.next_cursor
   }
   state.sessionId = id
+}
+
+export async function loadOlder() {
+  const id = state.sessionId
+  const list = state.entries[id]
+  const { data, pagination } =
+    await api.listMessages(state.profile, id, state.cursors[id])
+  // In case the user switched chats and came back during the wait.
+  if (state.entries[id] === list) {
+    // Prepend the older messages.
+    list.unshift(...historyEntries(data))
+    state.cursors[id] = pagination.next_cursor
+  }
 }
 
 export async function recoverSession() {
@@ -143,6 +158,7 @@ export async function togglePin(session) {
 export async function removeSession(session) {
   await api.deleteSession(state.profile, session.id)
   delete state.entries[session.id]
+  delete state.cursors[session.id]
   if (state.sessionId === session.id) await openSession(null)
   await loadSessions()
 }
