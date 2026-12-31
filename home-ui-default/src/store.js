@@ -7,7 +7,7 @@ import * as api from './api'
 const PROFILE_KEY = 'home.profile'
 const SESSION_KEY = 'home.session'
 
-const SESSIONS_PER_PAGE = 30
+const SESSIONS_PER_PAGE = 20
 
 const HOME_SYSTEM_MESSAGE =
   'This chat is on the Sandbox Home Page. ' +
