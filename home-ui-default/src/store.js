@@ -7,6 +7,8 @@ import * as api from './api'
 const PROFILE_KEY = 'home.profile'
 const SESSION_KEY = 'home.session'
 
+const SESSIONS_PER_PAGE = 30
+
 const HOME_SYSTEM_MESSAGE =
   'This chat is on the Sandbox Home Page. ' +
   'If the user asks to open or see the browser, open the browser drawer ' +
@@ -25,6 +27,8 @@ export const state = reactive({
   profile: sessionStorage.getItem(PROFILE_KEY) || 'default',
   // Web chats of the selected profile, most recently active first.
   sessions: [],
+  sessionLimit: SESSIONS_PER_PAGE,
+  moreSessions: false,
   // Open chat; null is a new chat that is created on its first message.
   sessionId: null,
   // Side drawer shown on the right: 'browser', 'files' or null; 'fullscreen' is
@@ -93,11 +97,21 @@ export async function loadAgents() {
   if (!state.agents.some((a) => a.id === state.profile)) state.profile = 'default'
 }
 
-export async function loadSessions() {
-  const profile = state.profile
-  // state.profile can change during await.
-  const sessions = await api.listSessions(profile)
-  if (profile === state.profile) state.sessions = sessions
+let latestLoad = 0
+
+export async function loadSessions(limit = state.sessionLimit) {
+  const load = ++latestLoad
+  const sessions = await api.listSessions(state.profile, limit)
+  // Only if no newer load started during await, e.g. by switching agents.
+  if (load === latestLoad) {
+    state.sessionLimit = limit
+    state.sessions = sessions
+    state.moreSessions = sessions.length >= limit
+  }
+}
+
+export async function loadMoreSessions() {
+  await loadSessions(state.sessionLimit + SESSIONS_PER_PAGE)
 }
 
 export async function selectProfile(id) {
@@ -105,6 +119,8 @@ export async function selectProfile(id) {
   state.profile = id
   state.sessionId = null
   state.sessions = []
+  state.sessionLimit = SESSIONS_PER_PAGE
+  state.moreSessions = false
   sessionStorage.setItem(PROFILE_KEY, id)
   await loadSessions()
   // Opens the profile's most recently active chat; a profile without chats

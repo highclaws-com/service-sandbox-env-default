@@ -31,6 +31,9 @@
           </span>
         </div>
       </template>
+      <button v-if="state.moreSessions" class="chip" @click="loadMoreSessions">
+        {{ t('load_more') }}
+      </button>
       <p v-if="!state.sessions.length" class="muted">{{ t('no_chats') }}</p>
     </nav>
   </aside>
@@ -39,7 +42,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { state, openSession, togglePin, removeSession } from '../store'
+import { state, openSession, togglePin, removeSession, loadMoreSessions } from '../store'
 
 const emit = defineEmits(['picked'])
 const { t } = useTranslation()

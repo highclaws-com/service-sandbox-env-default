@@ -46,8 +46,8 @@ export async function voiceSession(sdp, signal) {
 
 // Web chats of one agent -> [{id, title, preview, pinned, last_active}].
 // source=api_server excludes chats from messaging apps.
-export const listSessions = (profile) =>
-  json(hermes(profile, '/api/sessions?source=api_server&limit=100'))
+export const listSessions = (profile, limit) =>
+  json(hermes(profile, `/api/sessions?source=api_server&limit=${limit}`))
     .then((res) => res.data)
 
 export const createSession = (profile) =>
