@@ -12,7 +12,7 @@
         <div class="msg-side">
           <template v-if="!grouped(i)">
             <img v-if="e.who === 'agent'" :src="agent?.avatar" class="avatar" alt="">
-            <span v-else class="avatar avatar-me">🙂</span>
+            <img v-else :src="userAvatarUrl" class="avatar" alt="">
           </template>
         </div>
         <div class="msg-body">
@@ -65,7 +65,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { state, currentAgent, answerApproval, loadOlder } from '../store'
 import { renderMarkdown } from '../markdown'
-import { agentLook } from '../avatar'
+import { agentLook, userAvatarUrl } from '../avatar'
 
 const { t } = useTranslation()
 

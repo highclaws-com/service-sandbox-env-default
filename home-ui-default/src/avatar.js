@@ -12,6 +12,9 @@ const seedOf = (name) => SHA256(name.trim().toLowerCase()).toString()
 // Display name -> avatar data URI, so rendering does not redraw avatars.
 const avatars = new Map()
 
+const domain = location.hostname.split('.').slice(1).join('.')
+export const userAvatarUrl = `https://${domain}/auth/avatar`
+
 // How an agent appears, from its display name, as in the console: a missing
 // name shows the localized default name, e.g. {display_name: null} with
 // t('default_agent') = '默认助手' -> name '默认助手' and that name's avatar.
