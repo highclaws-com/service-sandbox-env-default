@@ -69,6 +69,13 @@ RUN apt-get update && apt-get install -y \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
+# Replace Debian 13's SQLite 3.46.1: its WAL-reset bug keeps Hermes off WAL.
+# https://sqlite.org/wal.html#walresetbug
+ARG LIBSQLITE3_VERSION=3.53.4-2
+RUN curl -fsSL -o /tmp/libsqlite3.deb \
+      "https://snapshot.debian.org/archive/debian/20260801T143419Z/pool/main/s/sqlite3/libsqlite3-0_${LIBSQLITE3_VERSION}_$(dpkg --print-architecture).deb" && \
+    dpkg -i /tmp/libsqlite3.deb && rm -f /tmp/libsqlite3.deb
+
 # The user's `ssh -R` logs in as the user of its port, e.g. tunnel2222;
 # "*" = no password, keys still work. Must match sandbox_mgr's CLIENT_PORTS.
 RUN for port in $(seq 2222 2231); do \
