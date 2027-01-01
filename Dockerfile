@@ -1,4 +1,4 @@
-FROM node:24.22.1-trixie-slim AS builder
+FROM node:24.24.0-trixie-slim AS builder
 
 # Install system dependencies: git, curl, ping, and build tools
 RUN apt-get update && apt-get install -y \
@@ -37,14 +37,14 @@ WORKDIR /buzz
 RUN cargo build --release --locked -p buzz-cli
 
 # Build the default sandbox home page
-FROM node:24.22.1-trixie-slim AS home-ui-builder
+FROM node:24.24.0-trixie-slim AS home-ui-builder
 WORKDIR /home-ui-default
 COPY home-ui-default/package.json home-ui-default/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY home-ui-default .
 RUN npm run build
 
-FROM node:24.22.1-trixie-slim AS node-runtime
+FROM node:24.24.0-trixie-slim AS node-runtime
 
 FROM python:3.14.11-slim-trixie
 COPY --from=node-runtime /usr/local/ /usr/local/
