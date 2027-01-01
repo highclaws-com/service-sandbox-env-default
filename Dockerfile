@@ -46,7 +46,7 @@ RUN npm run build
 
 FROM node:24.22.1-trixie-slim AS node-runtime
 
-FROM python:3.14.9-slim-trixie
+FROM python:3.14.11-slim-trixie
 COPY --from=node-runtime /usr/local/ /usr/local/
 
 # Install system dependencies and frequent tools available to AI agents.
